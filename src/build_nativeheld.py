@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the exact hardware-tested NativeHeld 2026-10-21 application image.
+"""Reproduce the exact hardware-tested NativeHeld application image.
 
 Compiles the published C/assembly into its fixed verified placement, applies
 the TRNS and entry patches to pinned RC2, then requires the tested SHA-256.
@@ -20,7 +20,7 @@ from nativeheld.trns import jal, patch as patch_trns
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/nativeheld'
 RELEASE_MANIFEST = ROOT / 'firmware/nativeheld/manifest.json'
-OUTPUT_SHA256 = '7d154c51564138a5e2307d5da40b66a432452628b826592a73795d078ed49e35'
+OUTPUT_SHA256 = 'add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245'
 TRNS_SHA256 = '31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b'
 XIP = 0x20000000
 CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-Wconversion', '-Wshadow', '-Werror', '-Wpedantic',
@@ -72,8 +72,8 @@ def load_plan(path=None):
     return plan
 
 
-def load_release_plan():
-    manifest = json.loads(RELEASE_MANIFEST.read_text())
+def load_release_plan(path=RELEASE_MANIFEST):
+    manifest = json.loads(path.read_text())
     return {
         'regions': manifest['regions'],
         'allocated_bytes': manifest['allocated_bytes'],
@@ -323,52 +323,7 @@ def repack_payload(cc, build_dir, rc2):
     plan['output_crc'] = f'{struct.unpack_from("<I", image, len(image) - 4)[0]:08x}'
     (SOURCE / 'layout.ld').write_text(script_text)
     (SOURCE / 'plan.json').write_text(json.dumps(plan, indent=2) + '\n')
-    if RELEASE_MANIFEST.exists():
-        manifest = json.loads(RELEASE_MANIFEST.read_text())
-        if 'release_sources' not in manifest and 'sources' in manifest:
-            manifest['release_sources'] = manifest['sources']
-        tracked = sorted([
-            *SOURCE.glob('compact/*.[chS]'),
-            *SOURCE.glob('core/*.[chS]'),
-            SOURCE / 'elf_layout.py',
-            SOURCE / 'layout.ld',
-            SOURCE / 'plan.json',
-            SOURCE / 'toolchain.json',
-            SOURCE / 'trns.py',
-            ROOT / 'src/build_nativeheld.py',
-        ])
-        manifest['sources'] = {
-            str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-            for p in tracked
-        }
-        RELEASE_MANIFEST.write_text(json.dumps(manifest, indent=2) + '\n')
-    checksums = ROOT / 'SHA256SUMS'
-    if checksums.exists():
-        fixed = [
-            'firmware/official/Crush80-RGB-20260618-official.bin',
-            'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin',
-            'firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin',
-            'firmware/nativeheld/NativeHeld-20261021.elf',
-            'firmware/nativeheld/manifest.json',
-            'via/Crush80-RGB-USB.json',
-            'via/Crush80-RGB-2.4G.json',
-            'src/build_firmware.py',
-            'src/build_nativeheld.py',
-            'tools/crush80.py',
-            *(str(p.relative_to(ROOT)) for p in sorted([
-                *SOURCE.glob('compact/*.[chS]'),
-                *SOURCE.glob('core/*.[chS]'),
-                SOURCE / 'elf_layout.py',
-                SOURCE / 'layout.ld',
-                SOURCE / 'plan.json',
-                SOURCE / 'toolchain.json',
-                SOURCE / 'trns.py',
-            ])),
-        ]
-        checksums.write_text(''.join(
-            f'{hashlib.sha256((ROOT / rel).read_bytes()).hexdigest()}  {rel}\n'
-            for rel in fixed
-        ))
+    # A new placement is a candidate, not a release. Keep published metadata pinned.
     return elf, image, plan
 
 
@@ -379,7 +334,7 @@ def assemble(rc2, elf, plan=None):
         if names == {s['name'] for s in current['linked_sections']}:
             plan = current
         else:
-            plan = load_release_plan()
+            plan = load_release_plan(RELEASE_MANIFEST.with_name('manifest-20261021.json'))
     base, _ = patch_trns(rc2)
     if hashlib.sha256(base).hexdigest() != TRNS_SHA256:
         raise ValueError('transparent-layer base SHA-256 mismatch')
@@ -427,7 +382,7 @@ def assemble(rc2, elf, plan=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin')
-    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-20261021.bin')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-20261217.bin')
     parser.add_argument('--build-dir', type=Path, default=ROOT / 'build/nativeheld')
     parser.add_argument('--cc', default='riscv64-unknown-elf-gcc')
     parser.add_argument('--repack', action='store_true', help='recompute section packing, layout.ld and plan.json')
@@ -435,12 +390,17 @@ def main():
     args = parser.parse_args()
     rc2 = args.source.read_bytes()
     if args.verify:
-        ref_elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261021.elf').read_bytes()
-        published = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin').read_bytes()
-        image = assemble(rc2, ref_elf)
-        if image != published:
+        manifest = json.loads(RELEASE_MANIFEST.read_text())
+        ref_elf = (ROOT / manifest['payload']['file']).read_bytes()
+        published = (ROOT / manifest['image']['file']).read_bytes()
+        if hashlib.sha256(ref_elf).hexdigest() != manifest['payload']['sha256']:
+            raise ValueError('reference payload SHA-256 mismatch')
+        image = assemble(rc2, ref_elf, load_release_plan())
+        crc = f'{int.from_bytes(image[-4:], "little"):08x}'
+        if image != published or hashlib.sha256(image).hexdigest() != OUTPUT_SHA256 or \
+                crc != manifest['image']['ota_crc']:
             raise ValueError('reconstructed image does not match published NativeHeld release')
-        print(f'verified published release: {len(image)} bytes, SHA-256 {OUTPUT_SHA256}, OTA CRC 350ad5c5')
+        print(f'verified published release: {len(image)} bytes, SHA-256 {OUTPUT_SHA256}, OTA CRC {crc}')
         return
     if args.repack:
         _, image, plan = repack_payload(args.cc, args.build_dir.resolve(), rc2)

@@ -1,15 +1,15 @@
 {
-  "release": "NativeHeld preview 2026-10-21",
-  "status": "Hardware-tested on one Reboot Pro RGB; experimental preview with known limitations. See docs/NATIVEHELD.md.",
+  "release": "NativeHeld v1.3.1 (2026-12-17)",
+  "status": "Experimental. Fn verified on one Reboot Pro RGB over wired USB. See docs/NATIVEHELD.md.",
   "image": {
-    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin",
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin",
     "size": 124436,
-    "sha256": "7d154c51564138a5e2307d5da40b66a432452628b826592a73795d078ed49e35",
-    "ota_crc": "350ad5c5"
+    "sha256": "add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245",
+    "ota_crc": "0b43de9a"
   },
   "base_sha256": "31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b",
-  "allocated_bytes": 7613,
-  "capacity_bytes": 7716,
+  "allocated_bytes": 8050,
+  "capacity_bytes": 8132,
   "hooks": [
     {
       "offset": 78440,
@@ -20,7 +20,7 @@
     },
     {
       "offset": 36796,
-      "target": 536950492,
+      "target": 536949356,
       "link_register": 0,
       "symbol": "cdb_hook_synthetic",
       "kind": "JAL"
@@ -41,7 +41,7 @@
     },
     {
       "offset": 110048,
-      "target": 536985772,
+      "target": 536953976,
       "link_register": 0,
       "symbol": "cdb_hook_ready",
       "kind": "JAL"
@@ -55,84 +55,84 @@
     },
     {
       "offset": 60448,
-      "target": 536953874,
+      "target": 536948598,
       "link_register": 1,
       "symbol": "cdb_macro_scan",
       "kind": "JAL"
     },
     {
       "offset": 60860,
-      "target": 536985460,
+      "target": 536926804,
       "link_register": 1,
       "symbol": "cdb_macro_empty",
       "kind": "JAL"
     },
     {
       "offset": 68628,
-      "target": 536984978,
+      "target": 536951288,
       "link_register": 1,
       "symbol": "cdb_reset_begin",
       "kind": "JAL"
     },
     {
       "offset": 68688,
-      "target": 536926804,
+      "target": 536985952,
       "link_register": 1,
       "symbol": "cdb_reset_end",
       "kind": "JAL"
     },
     {
       "offset": 69816,
-      "target": 536984978,
+      "target": 536951288,
       "link_register": 1,
       "symbol": "cdb_reset_begin",
       "kind": "JAL"
     },
     {
       "offset": 69868,
-      "target": 536926804,
+      "target": 536985952,
       "link_register": 1,
       "symbol": "cdb_reset_end",
       "kind": "JAL"
     },
     {
       "offset": 76084,
-      "target": 536984978,
+      "target": 536951288,
       "link_register": 1,
       "symbol": "cdb_reset_begin",
       "kind": "JAL"
     },
     {
       "offset": 76136,
-      "target": 536926804,
+      "target": 536985952,
       "link_register": 1,
       "symbol": "cdb_reset_end",
       "kind": "JAL"
     },
     {
       "offset": 112424,
-      "target": 536984978,
+      "target": 536951288,
       "link_register": 1,
       "symbol": "cdb_reset_begin",
       "kind": "JAL"
     },
     {
       "offset": 112472,
-      "target": 536926804,
+      "target": 536985952,
       "link_register": 1,
       "symbol": "cdb_reset_end",
       "kind": "JAL"
     },
     {
       "offset": 109260,
-      "target": 536984978,
+      "target": 536951288,
       "link_register": 1,
       "symbol": "cdb_reset_begin",
       "kind": "JAL"
     },
     {
       "offset": 109360,
-      "target": 536926804,
+      "target": 536985952,
       "link_register": 1,
       "symbol": "cdb_reset_end",
       "kind": "JAL"
@@ -161,25 +161,22 @@
     ]
   ],
   "payload": {
-    "file": "firmware/nativeheld/NativeHeld-20261021.elf",
-    "sha256": "baec695df7bac8683a220bfc28facca872ae265658daca7eebd276d1cb53952d"
+    "file": "firmware/nativeheld/NativeHeld-20261217.elf",
+    "sha256": "f6ff249c12c36885638722a8c932a5d84ea6eff03d12db025704f0dc32cb33d5"
   },
   "hardware_confirmed": [
-    "Native held combinations on macOS over USB",
-    "VIA commands and macros",
-    "Fn layers",
-    "BLE typing",
-    "Layout persistence after reconnect",
-    "RGB effect 5 across USB/BLE/USB"
+    "Wired OTA from v1.3.0 and post-reboot CRC readback",
+    "Fn+M Win/Mac round trip and Fn+Backspace in both modes on factory and custom layouts",
+    "VIA keymap, macros and RGB settings restored and read back"
   ],
   "limitations_document": "docs/NATIVEHELD.md",
   "sources": {
-    "src/build_nativeheld.py": "fbe4dd9792306f179414c5b96106a86f1741ba8eed9a9745236cc09b97fc7f0d",
+    "src/build_nativeheld.py": "935166b4b8bd4cbda7482b8780c09675ea40b6de55b3ee30d3491cf94dd7da0d",
     "src/nativeheld/compact/compact_holds.c": "544c18cae17ea343d258f1e44061fcb70e0325cda6bb17a527818053a96f10ec",
     "src/nativeheld/compact/compact_holds.h": "356f4785b178009b19a9017e79fab0404e59a26af360f847a86694fd0f18f9a9",
     "src/nativeheld/compact/delta_adapter.c": "a34dfce9c34260fa57f6314f8fa982a04d56ffe164a101c84644250e66e980ae",
     "src/nativeheld/compact/delta_adapter.h": "790c995ce352df4e6f656676bc871774fffe88819e1e158386e9c3c0af072b86",
-    "src/nativeheld/compact/firmware_binding.c": "d71f82f26fa4c663cd8a4099deeb8cc208638c2dc2c6e89b831975a57b3e9ea2",
+    "src/nativeheld/compact/firmware_binding.c": "d8799f72ab8502242deede4ce6471ae836af04fcbd1badb0a75928ebc31a7112",
     "src/nativeheld/compact/firmware_binding.h": "5c45f1c8400c35aa07489e0b4ed5e7c2241cc4150f3ade4707d84f6e3b9e8356",
     "src/nativeheld/compact/firmware_hooks.S": "22118bb5049ef08be4ba759ebddda179b2b54d01350fb3d362568ad13c8071ba",
     "src/nativeheld/compact/macro_stream.c": "85423639047b94b9f4b39abb4f8b3a6bba778ff50e9822a193c7dff60413baf4",
@@ -192,7 +189,7 @@
     "src/nativeheld/core/via_core.h": "048b7f13d4ffcfe914001161568a5e8f97ac5ca659e1cbe3bb2add628b60dd01",
     "src/nativeheld/elf_layout.py": "c36a5aeaab51152066273a0945c69435d59d3ea205cafd29da673d89a4d578a8",
     "src/nativeheld/layout.ld": "a5178ec531b836594e85f461e273982e3c0bca9151c090a64ce21f783e72dad6",
-    "src/nativeheld/plan.json": "965c65686e740f14f4203cddc01b405302affd330435bb1610316946022fca58",
+    "src/nativeheld/plan.json": "4e5e14823925190ea4a44f8de233db146de408382c120c268cae315a8b8984d8",
     "src/nativeheld/toolchain.json": "989f98480560a3597e22587f25b27fa7b014e637862b67ebf120b6d4396c028a",
     "src/nativeheld/trns.py": "08e565a69d43f542a686377ee45cebfc43859dd5d8fb11c4114f7941df7c858d"
   },
@@ -215,7 +212,7 @@
     ],
     [
       76840,
-      77588
+      78004
     ],
     [
       78444,
@@ -275,7 +272,7 @@
       "name": ".text.cdb_hook_reset_common",
       "address": 536923340,
       "size": 18,
-      "sha256": "7f843fa11fc07284c6b19ea70e098bf663b2c85d351d2c9caba476a7e9fe1b62"
+      "sha256": "47e0b76c316be70a3ca4abf6291702c5477e845d6fdb54a6890592182ee807bc"
     },
     {
       "name": ".rodata.callers.0",
@@ -287,7 +284,7 @@
       "name": ".text.cdb_hook_physical",
       "address": 536923392,
       "size": 50,
-      "sha256": "b15aa6fac62beb17a94dc804f26f58fd94d389c969cb907f74a845744d0f15d5"
+      "sha256": "39e4190be483c019e01b207f87358caa0a72cebb5d33aa320dd0e5236d8fa5e7"
     },
     {
       "name": ".text.irq_guard",
@@ -296,264 +293,226 @@
       "sha256": "85d16bf576101d35923c577d92928dee547cbc4d9a13ef3d8db19a9bb5f87dd1"
     },
     {
-      "name": ".text.cdb_reset_end",
+      "name": ".text.cdb_macro_empty",
       "address": 536926804,
-      "size": 60,
-      "sha256": "d72f8d983470f71e50bde1e71b79c73050fc0587089de87a1502dc78918a8fd8"
-    },
-    {
-      "name": ".text.cm_init.part.0.constprop.0.isra.0",
-      "address": 536926864,
-      "size": 62,
-      "sha256": "c405c00ee2c36b479dc03b70cdece2b5682a1cfe12100f4800937ac527c8e445"
-    },
-    {
-      "name": ".text.cm_step.constprop.0",
-      "address": 536926988,
-      "size": 988,
-      "sha256": "15af8337628ee19982c6bdf5126731932f91458cff66e0c63ebd3deb0fe96529"
+      "size": 118,
+      "sha256": "0decf3d84cb4e9938997c5364924902bd0fa1cbc0bec314d17d4cf18a6143031"
     },
     {
       "name": ".text.cdb_physical",
-      "address": 536927976,
-      "size": 574,
-      "sha256": "6bb7d57f11cd5c19f545d68b2488acaa845d8a0293cf716ff25d7ebf47d73218"
+      "address": 536926988,
+      "size": 1582,
+      "sha256": "b5dcf052fb6529c2c6979834be45d6a00b7b2a61a5c2ddd2fcc32dfecc09d5a9"
+    },
+    {
+      "name": ".text.cm_step.constprop.0",
+      "address": 536928570,
+      "size": 922,
+      "sha256": "b4cd675be7acfb2a1582889e7536318b911e8e3e83a6a82895f4d6e0d9ea5f6e"
+    },
+    {
+      "name": ".text.cch_query.constprop.0",
+      "address": 536929492,
+      "size": 232,
+      "sha256": "f22cb10b5dd6adaf6ab1f1d5a6e48aceb3dedfaa11b283136ea4adab844a3d5d"
+    },
+    {
+      "name": ".text.keymap_write",
+      "address": 536929724,
+      "size": 216,
+      "sha256": "12d071d5f0e4a81a16ed20f0e073f7c956183c95a357b1ad6c0febca75b39afc"
+    },
+    {
+      "name": ".text.apply_tap_mods",
+      "address": 536929940,
+      "size": 154,
+      "sha256": "21a06dbbc361c140c1da88815c2cb6c24b057a410ec404b8af0e1bc587188e05"
+    },
+    {
+      "name": ".text.cdb_save_callers",
+      "address": 536930094,
+      "size": 32,
+      "sha256": "36e7f5fab81f18d317be562bd5a71c80494f28de967b22c735987caf80017079"
     },
     {
       "name": ".text.cdb_via_packet",
-      "address": 536928550,
-      "size": 946,
-      "sha256": "d95a4738a1a77d4037ea8744a99b547b2a77afc60b289e950d52f01a2474ef39"
-    },
-    {
-      "name": ".text.update",
-      "address": 536929496,
-      "size": 618,
-      "sha256": "ff097cb4f573cd5839efc73ae7c02ce080ae6731bcafba792f6dabc050e237a8"
-    },
-    {
-      "name": ".text.reset",
       "address": 536947752,
-      "size": 328,
-      "sha256": "70bc88b6b9ee09a7a2b605d69daee0fbbccab2b99ff404916c0a425cc8559f50"
+      "size": 846,
+      "sha256": "97d377464ea3ad771bc240e3ce204e0d549fd6b4e6b72d3442a160369fc97164"
     },
     {
-      "name": ".text.cdb_synthetic",
-      "address": 536948080,
-      "size": 222,
-      "sha256": "03c0233ed1804fa356c4aa81f41c842a022295a77b585447d026cc822eb35eba"
+      "name": ".text.cdb_macro_scan",
+      "address": 536948598,
+      "size": 174,
+      "sha256": "97cfde9219aedb400657a01bf725d32af88edc2a140caebfa824ebcc84eed2f0"
     },
     {
-      "name": ".text.apply.constprop.0",
-      "address": 536948302,
-      "size": 178,
-      "sha256": "525c05bf159a098f3bc1b50a4bc1d5a0139ebabaa8d2e9c7e1bc6b1578ef991e"
+      "name": ".text.cdb_reset_common",
+      "address": 536948772,
+      "size": 144,
+      "sha256": "006fb83e8124a0f4185952f573b6a695358f2a089c2077ea67feefd557f609bc"
     },
     {
-      "name": ".text.clear",
+      "name": ".text.cdb_hook_synthetic",
       "address": 536949356,
-      "size": 18,
-      "sha256": "4478c1fb05d2e07ea1639beb0dcdd06cc44aefc5d38d283fb285f9cf107b2d33"
+      "size": 16,
+      "sha256": "3d69fb90aba9976dda626b87616bf4e9506b3d3dc39e8251da0c4a2c0e8c3566"
     },
     {
-      "name": ".rodata.characters.1",
+      "name": ".text.cdb_ready",
       "address": 536949696,
-      "size": 34,
-      "sha256": "73c9102a13f0246965a7441fd377b7ebfa3bac10dc375bbe72225f7c281f937a"
+      "size": 66,
+      "sha256": "92e450a7df5becb89cefbbef8e702bd7898b49c617f328a9e01df5cc6b117f55"
     },
     {
-      "name": ".text.enabled",
-      "address": 536949730,
-      "size": 34,
-      "sha256": "ad9368d93bfe632db240bff7fcf466296c4a45591e427ace53e44cdbcd655e39"
-    },
-    {
-      "name": ".text.cdb_oem_common",
+      "name": ".text.cdb_memzero",
       "address": 536949804,
-      "size": 8,
-      "sha256": "4f668924c1c0a7392a27b9f0e6716566791e09569036b3ff266effcc3a0150bc"
+      "size": 16,
+      "sha256": "b3979983496ac2ef48db0499d237c2469eef2597793d609ec57a31b85815d06a"
     },
     {
       "name": ".text.cdb_hook_via",
       "address": 536950296,
       "size": 10,
-      "sha256": "67dd143e7512eb7e043af3e224bd6e7722de64731a32e6dd9b6a4598b5b0084b"
+      "sha256": "c3cd49505f50b8da29eb0f1430dc7b12165594f901687e4e234c1f7432e0b912"
     },
     {
-      "name": ".text.cdb_hook_synthetic",
+      "name": ".text.cdb_oem_common",
       "address": 536950492,
-      "size": 18,
-      "sha256": "7a14aa7871c4345ab8bf0f8dd086ab8ee3e09cd34cd5f5379d52d49feb9d72ab"
+      "size": 8,
+      "sha256": "39892c33a6f653ccd7197f9c017bce23a2c6846c6b1b350be2fbf8000e32081c"
     },
     {
-      "name": ".text.ccd_macro_action",
+      "name": ".rodata.characters.1",
       "address": 536950600,
-      "size": 186,
-      "sha256": "297ccbe0752180462a069737cee36bd10ddaeb220a13f59a63671cb50ca68284"
+      "size": 40,
+      "sha256": "12a5146bb3095cefcb633e805500a9298ed7c23b5137482a4f8fa94397041457"
     },
     {
-      "name": ".text.cdb_reset_finish",
-      "address": 536950786,
-      "size": 168,
-      "sha256": "1b46bbbbae1f69c652b2a412f9e23e6c8efa21a7caa0e0d74cda25fc0f8cf2b7"
+      "name": ".text.cdb_synthetic",
+      "address": 536950640,
+      "size": 310,
+      "sha256": "f04838025fba11f25f8a0a27a525962b3dae59765bd738cdf431ed77df20142e"
     },
     {
-      "name": ".text.cch_decode",
-      "address": 536950954,
-      "size": 144,
-      "sha256": "f2be756b28af04621ce24461fced08d789651a9e6da447b693e572def22d6183"
+      "name": ".text.keymap_read",
+      "address": 536950950,
+      "size": 110,
+      "sha256": "691793d2d2aa34e691618acaec0a9436b5c99e3b657b0860bc902c61578f0962"
     },
     {
-      "name": ".text.cm_cancel.constprop.0.isra.0",
+      "name": ".text.cm_init.constprop.0.isra.0",
+      "address": 536951060,
+      "size": 44,
+      "sha256": "d3eafb2c6b4c49537fa5d8b01a994d860868f36668f63a509e1bbf9604a7cc04"
+    },
+    {
+      "name": ".text.emit",
       "address": 536951232,
-      "size": 48,
-      "sha256": "a6a27dc921cab848298c7235a0cbf1af65e880e238109537ae077f916334eb4a"
-    },
-    {
-      "name": ".text.cdb_save_callers",
-      "address": 536951280,
-      "size": 32,
-      "sha256": "36e7f5fab81f18d317be562bd5a71c80494f28de967b22c735987caf80017079"
-    },
-    {
-      "name": ".text.valid_writer",
-      "address": 536951312,
-      "size": 32,
-      "sha256": "6b643bbb7b86f1fd33c307c9ffdf8cd6aefad1893edb42ca744418ee0cd5cc9c"
-    },
-    {
-      "name": ".text.cdb_macro_poll",
-      "address": 536952312,
-      "size": 400,
-      "sha256": "fff3ccebfe568194dd2c06cf11ffb00ff920369583e3a62f4ea502c48fa22133"
-    },
-    {
-      "name": ".text.ccd_synthetic.constprop.0",
-      "address": 536952712,
-      "size": 250,
-      "sha256": "42a67fafefc1b3a55b312ce067ea1f34acd46d50ce31deaa3aa71075f8c20614"
-    },
-    {
-      "name": ".text.cdb_macro_chunk",
-      "address": 536952962,
-      "size": 706,
-      "sha256": "828eea9eda5c75ecc7574c81956b12bb10c84be24c68f4244c4be6d49d98020f"
-    },
-    {
-      "name": ".text.keymap_write.part.0",
-      "address": 536953668,
-      "size": 206,
-      "sha256": "ca073800ed8de2d19651ab2113ff64739c73a0e821d822971fe5980243a8455a"
-    },
-    {
-      "name": ".text.cdb_macro_scan",
-      "address": 536953874,
-      "size": 174,
-      "sha256": "248d3f3139e1c6a72fc52b5855048602d0bcb4e63650c9b152a7a9f0c5b70476"
-    },
-    {
-      "name": ".rodata.actions.0",
-      "address": 536984944,
-      "size": 33,
-      "sha256": "56b8230153ebb3341b6d1f205337e2f8cde0ca19c1b9bbc5dfc40521730dfc60"
+      "size": 56,
+      "sha256": "c80a7c8408db11d3a102f86c3f6e40517ee8888e358124484e53a85b39ae1675"
     },
     {
       "name": ".text.cdb_reset_begin",
-      "address": 536984978,
+      "address": 536951288,
       "size": 54,
       "sha256": "d271d9f790adfcd41e353e62c6d3606a55ab8ab2912e97f3fdfd6710a92ee524"
     },
     {
-      "name": ".rodata.cdb_via_packet",
+      "name": ".text.cdb_macro_poll",
+      "address": 536952312,
+      "size": 474,
+      "sha256": "8c9478c9123eb028d5f8f71538e82824aaa59f683ba30bd5c3968562244191c3"
+    },
+    {
+      "name": ".text.cdb_macro_chunk",
+      "address": 536952786,
+      "size": 648,
+      "sha256": "c4e7b3ca9238a3e7e28e7bd7fe2e54c7ac662fc32a6552b800d53cb021e79f0d"
+    },
+    {
+      "name": ".text.reset",
+      "address": 536953434,
+      "size": 296,
+      "sha256": "6d107920812652a98a872f361833661fc735d6cc889e1a18fc613a12a7c61c9e"
+    },
+    {
+      "name": ".text.update.constprop.0.isra.0",
+      "address": 536953730,
+      "size": 198,
+      "sha256": "e9373c63712983d8828bc3f763abeccb694feadfc96a7dbde224ab399322e710"
+    },
+    {
+      "name": ".text.cm_cancel.constprop.0.isra.0",
+      "address": 536953928,
+      "size": 48,
+      "sha256": "a6a27dc921cab848298c7235a0cbf1af65e880e238109537ae077f916334eb4a"
+    },
+    {
+      "name": ".text.cdb_hook_ready",
+      "address": 536953976,
+      "size": 36,
+      "sha256": "c13d206e026d1a6fcea8e1d879c418553bbe5903cb689cd4a272adb12c90bea9"
+    },
+    {
+      "name": ".text.cdb_restore_return",
+      "address": 536954012,
+      "size": 36,
+      "sha256": "873a0067205b93b0ced79fdea9cac7721d8197c922525c70fc570fdd60b58589"
+    },
+    {
+      "name": ".rodata.actions.0",
+      "address": 536984944,
+      "size": 40,
+      "sha256": "4d6d8db2f9b6d8f7492b26eb1c879d5019ada1563d6d121337ba972d72c40383"
+    },
+    {
+      "name": ".text.clear_reports",
+      "address": 536984984,
+      "size": 48,
+      "sha256": "30e2ccd0d12a98287a530584d4d84e9dc36f8b26b0199bc019c547a2e42f3193"
+    },
+    {
+      "name": ".text.cdb_reset_finish",
       "address": 536985192,
-      "size": 84,
-      "sha256": "82233fd1c19131a8ae3e60be4f9bd1791adf5cc6b29644f34a8e2458a9f59594"
+      "size": 168,
+      "sha256": "0580ecae5f8e115bc711b8b456ae3a2640e54eef4323d3f8092d72998ce406b9"
     },
     {
-      "name": ".text.take_macro_request",
-      "address": 536985276,
-      "size": 184,
-      "sha256": "5cd15e6a99dc5f5a4b094400a51d34e3f23746f4574a0a74ce4f61d451718d0c"
+      "name": ".text.macro_emit.constprop.0",
+      "address": 536985360,
+      "size": 168,
+      "sha256": "0af7ba3949c1362d757a39b05389e1169259abdfea9019652161277e0e7959c7"
     },
     {
-      "name": ".text.cdb_macro_empty",
-      "address": 536985460,
-      "size": 118,
-      "sha256": "544ec4437f87d7a8a575f5afa095d466e6230da655b715db76a9f1cd1572a1e7"
+      "name": ".text.cch_keyboard",
+      "address": 536985528,
+      "size": 160,
+      "sha256": "32bc881d0952584a1de99e1fb02cc71559c5aab31e5b4f2776153a0bbfd8ef1a"
     },
     {
-      "name": ".text.keymap_read",
-      "address": 536985578,
-      "size": 110,
-      "sha256": "180fc550cf965a511851de52161044edc82203f76857b71dfcd31042877c4648"
+      "name": ".text.cdb_key",
+      "address": 536985736,
+      "size": 216,
+      "sha256": "245d6167343c65516869c55aa6ef75c13826499aca17abe6161a6220cd3a98e5"
+    },
+    {
+      "name": ".text.cdb_reset_end",
+      "address": 536985952,
+      "size": 60,
+      "sha256": "4eb94430fcc18a145c2c3ebdcb005746a9996c781b589bafbf6ca6286615cf9c"
     },
     {
       "name": ".rodata.cch_rc2_builtin_dictionary",
-      "address": 536985736,
+      "address": 536986144,
       "size": 36,
       "sha256": "c6929baf02b98381d76017f0cbfc71daddaec4fdd96e376037c8014b6b36cd10"
     },
     {
-      "name": ".text.cdb_hook_ready",
-      "address": 536985772,
-      "size": 34,
-      "sha256": "1ec2d941abdfbf12b805678a49a061d8bb54952ec3368ccc91d0f6602bcb1674"
-    },
-    {
-      "name": ".text.cdb_reset_common",
-      "address": 536985806,
-      "size": 150,
-      "sha256": "724b0aa0b0b2f85a0ca4569b4a38a6df70376f2092951031f56f75a7a1670002"
-    },
-    {
-      "name": ".text.emit",
-      "address": 536985956,
-      "size": 58,
-      "sha256": "bdb666249d02f85414e73b685209837b8f14d72538ffdf6ad1d92a316528fee5"
-    },
-    {
-      "name": ".text.cdb_ready",
-      "address": 536986144,
-      "size": 108,
-      "sha256": "f6da6dec36817418cc20e3c7e1b4b8198beb5c706205cbc92dc014c93819827f"
-    },
-    {
-      "name": ".text.keyboard",
-      "address": 536986252,
-      "size": 40,
-      "sha256": "ad224f19909ac427096068b316948909a49025343d79938cfbc6bdbd8014b954"
-    },
-    {
-      "name": ".text.cdb_restore_return",
-      "address": 536986292,
-      "size": 36,
-      "sha256": "873a0067205b93b0ced79fdea9cac7721d8197c922525c70fc570fdd60b58589"
+      "name": ".text.check_pending",
+      "address": 536986180,
+      "size": 144,
+      "sha256": "33485c4bbc06ae58d23149f465fc0a33ede57377114001ddb28a17e8d9fe34ad"
     }
-  ],
-  "release_sources": {
-    "src/nativeheld/compact/compact_holds.c": "c11a393053081048374958bdc6ac17d6b14b3fca10e7ee830ea49da3f6c9cd11",
-    "src/nativeheld/compact/compact_holds.h": "fb0a3b79a844ddb2e587804c2a81563c3a900629e91e300842857beb32bba03c",
-    "src/nativeheld/compact/delta_adapter.c": "d56987fc4159c8f1fc0d68795c9d028bf44ec72859bd7a5c43fb55c2069205a3",
-    "src/nativeheld/compact/delta_adapter.h": "ba50d4074a0e6c65b4cff8a35f5f598b41bc420545f68861093459ac90a19e28",
-    "src/nativeheld/compact/firmware_binding.c": "a697aa0cec53c59f85270563afae0ebb143aba0f59ccee70b980c10041556e06",
-    "src/nativeheld/compact/firmware_binding.h": "8660626b9c622119acbf29443874058f5da8f1bba533ce8e277546c1c678a262",
-    "src/nativeheld/compact/firmware_hooks.S": "11b0412bc6c905f3734f6da46eecc3891428e3b2cd8bc20944fc74aa56d5d4b7",
-    "src/nativeheld/compact/macro_stream.c": "ea54c3aa2959230392c008ff913162d364a4d1759ce3c1ca72a7e68b8dff7cdb",
-    "src/nativeheld/compact/macro_stream.h": "d7e5b51f014e9f3e95c6813c4a36fc5e36578176696125ae997bb479b3cb44ec",
-    "src/nativeheld/compact/rc2_builtin_dictionary.h": "003ee0d3d33f618c4213f4e96719fbdca73f44f098a941661cd801bf7926b2f1",
-    "src/nativeheld/compact/via_commands.c": "70f0f25d550f9d937aeb753a1b6d895eb6ed2a5136b9bf548e3432a498d5a60c",
-    "src/nativeheld/core/freestanding_memory.c": "4ad889f38189e709f5bbd18658804e8f7f06dcc41852a58e302e38909b8689d7",
-    "src/nativeheld/core/irq_guard.S": "2f4152064f7a893fc32a48e99dd052bf148bbf6226d0a925e2cee00e496fe18b",
-    "src/nativeheld/core/physical_binding.h": "bc254989989870c60fa1c8bf0c73830b2d6332d87f6fecf0cb17e158af974ada",
-    "src/nativeheld/core/stock_adapter.h": "541f2346f7de9732cfae72a12e8ce130423eebe49b20406e2a75260fa224e126",
-    "src/nativeheld/core/stock_reports.h": "4924ccc8dc0e36c8f56074c4dc1528441994481283a4aa77d3277d9db602ce02",
-    "src/nativeheld/core/synthetic_binding.h": "41705eb61faf8b45155bef90c9082091ec1ed3b3dfb6e421fa4f2e8364f922b8",
-    "src/nativeheld/core/via_core.h": "6445dfb1c410d7af40066f0ae5835d54c5c1cf48fa13b491a028f428b23ee678",
-    "src/nativeheld/elf_layout.py": "14ae98c09d25cc79b6508286258f208c90324f9c7b2f216363abd52c46af5e6a",
-    "src/nativeheld/layout.ld": "347ab04198321623fa1a3578170d9e84f9062d8e2849543ec7ae43a3427b6a4a",
-    "src/nativeheld/plan.json": "280a37b6cd06fdf69d3c3ba36f39e73f79aa74ca82be6c7308ad80329a3a5148",
-    "src/nativeheld/toolchain.json": "989f98480560a3597e22587f25b27fa7b014e637862b67ebf120b6d4396c028a",
-    "src/nativeheld/trns.py": "08e565a69d43f542a686377ee45cebfc43859dd5d8fb11c4114f7941df7c858d",
-    "src/build_nativeheld.py": "658d6e58e6c3e7d6d85f21dc15527d5696444da5a64e2178f0965dbd0d0644da"
-  }
+  ]
 }

@@ -1,8 +1,14 @@
 # Crush 80 firmware project context
 
-## Current result — 2026-11-01 (`v1.3.0`)
+## Current result — 2026-12-17 (`v1.3.1`)
 
-NativeHeld `v1.3.0` is flashed on the owner's Crush 80 Reboot Pro RGB.
+The owner's keyboard runs NativeHeld `v1.3.1` (`0b43de9a`). Explicit layers now
+take priority over the Mac base. See the December milestone below for the
+exact artifacts and wired verification on factory and custom layouts.
+
+## Previous result — 2026-11-01 (`v1.3.0`)
+
+NativeHeld `v1.3.0` was flashed on the owner's Crush 80 Reboot Pro RGB.
 The exact image (`firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin`)
 has SHA-256 `3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a`,
 OTA CRC `2f4f4974`, reference ELF `firmware/nativeheld/NativeHeld-20261101.elf`
@@ -196,3 +202,35 @@ new candidate, requires fresh placement/ABI/behavior checks, and cannot inherit
 the previous image's hardware approval. Do not change boot/OTA or broaden the
 image-size policy as a shortcut. Distinguish model evidence from hardware
 observations. Record subsequent milestones and exact image hashes here.
+
+## 2026-12-17 — issue #1, v1.3.1 (emulator and wired USB)
+
+Rebuilt v1.3.0 byte-for-byte on WSL2 amd64 (GCC 14.2.0, binutils
+2.45.50.20251209). With the captured 0108 keymap, Mac base L2 shadowed
+factory `MO(1)` after a long Fn+M, including the chord to switch back.
+The reporter's actual OS flag is unknown. `cdb_physical` now checks explicitly
+active layers in descending order, then the effective base, then L0.
+Tri-layer activation still counts the base. The existing linker layout,
+18 hook targets and compiler-reported stack sizes are unchanged.
+
+- `firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin`: 124436 bytes,
+  8050/8132 payload bytes, OTA CRC `0b43de9a`, SHA-256
+  `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245`.
+- `firmware/nativeheld/NativeHeld-20261217.elf`: SHA-256
+  `f6ff249c12c36885638722a8c932a5d84ea6eff03d12db025704f0dc32cb33d5`.
+- `src/nativeheld/plan.json` pins this image. All 18 tests passed,
+  including the Win → Mac → Win round trip. Offline checks covered 1024
+  base/held/transparent combinations and OEM dispatch on Fn+Tab, Fn+M and
+  Fn+Backspace key-down in both modes. Cold boots with RAM fills 00, 5A,
+  A5 and FF reached READY with IRQs and watchdog enabled.
+
+The owner authorized OTA from v1.3.0 and settings restoration. OTA returned
+success; the restart detached USB/IP, so a fresh WSL attachment was needed
+to confirm `0b43de9a` (no repeat flash). The post-OTA keymap matched the
+captured factory 0108 layout byte-for-byte (`MO(1)` at position 90).
+The owner confirmed Fn+Backspace in both modes and a round trip via Fn+M.
+
+Restored the owner's four layers, 512-byte macro buffer and VIA RGB settings.
+Two readbacks matched the pre-OTA backup. The owner repeated and passed the
+same wired test with custom Fn at position 92 (`MO(1)` / `MO(3)`). Wireless
+transports and the issue reporter's device have not been tested on this build.

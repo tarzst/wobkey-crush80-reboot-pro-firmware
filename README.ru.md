@@ -5,15 +5,12 @@
 Воспроизводимые патчи для **WOBKEY Crush 80 Reboot Pro RGB** на основе
 официальной прошивки WOBLAB от 2026-06-18, USB-версия **0108**.
 
-Текущая версия — [**NativeHeld — v1.3.0**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.0).
-Она добавляет полную поддержку слоёв QMK/VIA (`MO`, `TG`, `TO`, `DF`, `OSL`,
-`TT`, `FN_MO13`/`FN_MO23` Tri-Layer, сквозной `KC_TRNS`), Tap-Hold клавиш
-(`MT(mod, kc)` и `LT(layer, kc)`) с автоповтором **Quick Tap** и двусторонним
-rolling-safe **Permissive Hold**, режим **Caps Word** (`Both Shifts` или `0x7C73`
-`CW_TOGG`), One-Shot модификаторов (`OSM`), `LM(layer, mod)`, `KC_GESC`, нативных
-сочетаний с удержанием (`QK_MODS`), а также включает аппаратный сторожевой
-таймер (Watchdog ~4.0 с) и исключает лишние перезаписи Flash при загрузке
-раскладки в VIA.
+[**NativeHeld v1.3.1**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.1)
+исправляет ошибку v1.2.0 и v1.3.0: после перехода в режим Mac на заводской
+раскладке могли перестать работать все сочетания Fn, включая **Fn+M** для
+возврата в Windows. Менять заводское назначение `MO(1)` в VIA не нужно.
+Пользовательские раскладки Mac с `MO(3)` тоже работают.
+Подробности — в [issue #1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/issues/1).
 
 **Экспериментальная версия, проверенная на одной клавиатуре. Это не полный порт QMK.**
 Перед использованием прочитайте [границы проверки и ограничения](docs/NATIVEHELD.md).
@@ -23,9 +20,11 @@ rolling-safe **Permissive Hold**, режим **Caps Word** (`Both Shifts` или
 Штатная прошивка в macOS накладывает жёсткую трансляцию модификаторов и F-ряда
 поверх назначений VIA. Патчи позволяют управлять результатом через раскладку:
 
-- Windows использует слои **0/1**, macOS — **2/3**, включая пользовательский F-ряд.
-- Сквозной `KC_TRNS` ищет назначение сверху вниз по всем активным слоям
-  (`3 -> 2 -> 1 -> 0`) вплоть до базы текущей ОС (`0` для Win, `2` для Mac или `DF`).
+- Базовый слой Windows — **0**, Mac — **2**. Заводская Fn включает слой **1**
+  в обоих режимах. Для отдельного Fn-слоя Mac назначьте `MO(3)` на слое **2**.
+- Сначала проверяются явно включённые слои от старшего к младшему. `KC_TRNS`
+  пропускает назначение и продолжает поиск, затем проверяется база ОС или `DF`,
+  затем слой 0. `KC_NO` останавливает поиск.
 - Полный набор операторов слоёв QMK/VIA: `MO`, `TG`, `TO`, `DF`, `OSL`
   (One-Shot Layer), `TT` (Tap-Toggle), `LM(layer, mod)` и `FN_MO13` / `FN_MO23` Tri-Layer.
 - Tap-Hold клавиши `MT(mod, kc)` (`0x2000..0x3FFF`) и `LT(layer, kc)`
@@ -58,7 +57,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 
 | Версия | Возможности |
 |---|---|
-| [NativeHeld v1.3.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.0) | Текущий релиз: macOS-слои, полный стек слоёв QMK/VIA (`MO`/`TG`/`TO`/`DF`/`OSL`/`TT`/`LM`/Tri-Layer/`KC_TRNS`), `MT`/`LT` Tap-Hold с Quick Tap и rolling-safe Permissive Hold, Caps Word (`Both Shifts`/`CW_TOGG`), `OSM`, `KC_GESC`, `QK_MODS`, заменённые обработчики VIA/макросов и аппаратный Watchdog. |
+| [NativeHeld v1.3.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.1) | Текущий релиз: исправление Fn на заводской раскладке, слои QMK/VIA, Tap-Hold, Caps Word, удержания `QK_MODS` и аппаратный Watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Предыдущая сборка: macOS-слои, прозрачные клавиши Fn-слоя, сочетания `QK_MODS` и заменённые обработчики VIA/макросов. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Предыдущее исправление macOS-слоёв и F-ряда. Сохраняет штатный обработчик VIA; нативных `QK_MODS` и `KC_TRNS` нет. |
 
@@ -76,7 +75,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 2. Скачайте и распакуйте архив исходников из релиза NativeHeld либо клонируйте тег:
 
    ```bash
-   git clone --branch v1.3.0 --depth 1 \
+    git clone --branch v1.3.1 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -90,11 +89,11 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
    ```bash
    python3 tools/crush80.py info
    python3 tools/crush80.py flash \
-     firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin --yes
+     firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin --yes
    ```
 
 Прошиватор проверяет точный хеш образа и разрешённый исходный CRC, ждёт
-подтверждения OTA и после перезапуска проверяет CRC **2f4f4974** на новом
+подтверждения OTA и после перезапуска проверяет CRC **0b43de9a** на новом
 соединении. Неизвестные образы и исходные версии отклоняются. Список переходов
 и границы их аппаратной проверки описаны в [политике прошивки](docs/NATIVEHELD.md#flasher-policy).
 После обновления восстановите настройки и проверьте назначения после переподключения.
@@ -107,7 +106,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 
 ```bash
 python3 tools/crush80.py dry-run \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin
 ```
 
 Политика прошиватора допускает откат на официальную 0108 и RC2.
@@ -116,11 +115,9 @@ python3 tools/crush80.py dry-run \
 
 ## Проверки и известные ограничения
 
-На одной клавиатуре подтверждены нативные удержания на **macOS по USB**,
-Fn-слои, доступ к макросам и их воспроизведение через VIA, печать по BLE,
-сохранность нативной раскладки, макросов и RGB после переподключения.
-Эффект 5 одинаково работал после USB → BLE → USB. Нативные сочетания по
-BLE/2.4 ГГц аппаратно не проверены.
+На одной клавиатуре **по USB** проверили переключение Win → Mac → Win
+через Fn+M. На каждом этапе Fn+Backspace переключала подсветку и на заводской,
+и на пользовательской раскладке VIA. На v1.3.1 BLE и 2,4 ГГц ещё не проверяли.
 
 - В штатном USB-отправителе остаётся гонка, воспроизведённая в эмуляторе:
   прерывание во время копирования FIFO и сброса флага изменений может привести
@@ -138,6 +135,7 @@ BLE/2.4 ГГц аппаратно не проверены.
 
 | Образ | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.3.1 (2026-12-17)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin) | `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245` | `0b43de9a` |
 | [NativeHeld v1.3.0 (2026-11-01)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin) | `3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a` | `2f4f4974` |
 | [NativeHeld preview.2 (2026-10-31)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261031.bin) | `46c51d50748dcef47c0e1bf2b0460bf2441e626ed8f4cf73eec2498ce6c363d0` | `239d8875` |
 | [NativeHeld preview.1 (2026-10-21)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin) | `7d154c51564138a5e2307d5da40b66a432452628b826592a73795d078ed49e35` | `350ad5c5` |

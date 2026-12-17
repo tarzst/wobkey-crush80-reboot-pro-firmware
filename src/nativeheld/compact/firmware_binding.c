@@ -172,20 +172,22 @@ tap_pulse:
             layers->osm_mod = 0u;
         }
     } else {
-        uint8_t layer_mask = (uint8_t)(layers->toggle_mask | layers->oneshot_mask | (1u << base) | 1u);
+        uint8_t layer_mask = (uint8_t)(layers->toggle_mask | layers->oneshot_mask);
         for (unsigned l = 0; l < VCK_LAYERS; ++l) {
             if (layers->hold_count[l] != 0) {
                 layer_mask |= (uint8_t)(1u << l);
             }
         }
-        if (layers->tri_count != 0 && (layer_mask & 6u) == 6u) {
+        if (layers->tri_count != 0 && ((layer_mask | (1u << base)) & 6u) == 6u) {
             layer_mask |= 8u;
         }
+        /* Explicit layers 3..0 first, then base and L0 unconditionally.
+         * The Mac base (L2) must not shadow the factory Fn (MO(1)). */
         uint32_t seq = 0x01bu | ((uint32_t)base << 8);
         const volatile uint8_t *keymap = OEM_BYTE_AT(OEM_GP_ADDR - OEM_KEYMAP_NEG_OFFSET) + (position << 1);
         for (unsigned step = 0; step < 6u; ++step, seq >>= 2) {
             unsigned layer = seq & 3u;
-            if ((layer_mask & (1u << layer)) != 0) {
+            if (step >= VCK_LAYERS || (layer_mask & (1u << layer)) != 0) {
                 uint16_t c = (uint16_t)(((uint16_t)keymap[layer << 8] << 8) | keymap[(layer << 8) + 1u]);
                 if (c != 0x0001u) {
                     code = c;

@@ -11,7 +11,7 @@ import zlib
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
-from build_nativeheld import OUTPUT_SHA256, assemble, compile_payload, load_plan
+from build_nativeheld import OUTPUT_SHA256, assemble, compile_payload, load_plan, load_release_plan
 from nativeheld.elf_layout import audit_gp, sections, symbols
 from nativeheld.trns import patch as trns_patch
 from rc2emu.coldstart import Live
@@ -26,9 +26,14 @@ class NativeHeldTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rc2 = (ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin').read_bytes()
-        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin').read_bytes()
-        cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261021.elf').read_bytes()
+        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin').read_bytes()
+        cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261217.elf').read_bytes()
         cls.plan = load_plan()
+
+    def test_preview_still_reconstructs_from_archived_payload(self):
+        elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261021.elf').read_bytes()
+        image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin').read_bytes()
+        self.assertEqual(assemble(self.rc2, elf), image)
 
     def test_exact_image_reconstructs_from_published_payload_and_rc2(self):
         self.assertEqual(hashlib.sha256(self.image).hexdigest(), OUTPUT_SHA256)
@@ -73,6 +78,10 @@ class NativeHeldTests(unittest.TestCase):
 
     def test_manifest_and_checksums_match_public_files(self):
         manifest = json.loads((ROOT / 'firmware/nativeheld/manifest.json').read_text())
+        for key, value in load_release_plan().items():
+            self.assertEqual(self.plan[key], value, key)
+        self.assertEqual((ROOT / manifest['image']['file']).read_bytes(), self.image)
+        self.assertEqual((ROOT / manifest['payload']['file']).read_bytes(), self.elf)
         for name, digest in manifest['sources'].items():
             self.assertFalse(Path(name).is_absolute())
             self.assertEqual(hashlib.sha256((ROOT / name).read_bytes()).hexdigest(), digest, name)
@@ -84,13 +93,14 @@ class NativeHeldTests(unittest.TestCase):
     def test_exact_flasher_policy_and_rollback(self):
         tool = load_tool()
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
-        for crc in (0xca2d85dc, 0xfe1aa4c2, 0x54ab7ac3, 0xdca8651c, 0x350ad5c5):
+        for crc in (0xca2d85dc, 0xfe1aa4c2, 0x350ad5c5, 0x239d8875, 0x13dadb12, 0x2f4f4974, 0x0b43de9a):
             tool.validate_flash_transition(OUTPUT_SHA256, crc)
         with self.assertRaises(RuntimeError):
             tool.validate_flash_transition(OUTPUT_SHA256, 0x12345678)
         for old in ('b1dcb56d42c0a2fad1006d572392630a5d4c15f92b63f1701784f732426886da',
-                    '7663f2fc7357ce3f4ae7f1331577c8e0f2a1bd0f7b1c038a89a6efab31ce7d88'):
-            tool.validate_flash_transition(old, 0x350ad5c5)
+                    '7663f2fc7357ce3f4ae7f1331577c8e0f2a1bd0f7b1c038a89a6efab31ce7d88',
+                    '3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a'):
+            tool.validate_flash_transition(old, 0x0b43de9a)
         altered = bytearray(self.image)
         altered[0x1000] ^= 1
         altered[-4:] = struct.pack('<I', ~zlib.crc32(altered[:-4]) & 0xffffffff)
@@ -188,13 +198,65 @@ class NativeHeldTests(unittest.TestCase):
         self.assertIn('0000040000000000', ep1)
         self.assertEqual(ep1[-1], '0000000000000000')
 
-    @unittest.skipUnless(RISCV_CC, 'RISC-V build test requires riscv64-unknown-elf-gcc')
-    def test_refactored_source_builds_and_eliminates_redundant_flash_writes(self):
+
+    def test_factory_fn_survives_win_mac_round_trip(self):
+        # Factory 0108: even L2 and L3 have MO(1), not MO(3).
+        fn, f1, m = 90, 1, 72
+        keymap = [[0] * 128 for _ in range(4)]
+        for layer in keymap:
+            layer[fn], layer[f1], layer[m] = 0x5221, 0x003A, 0x0010
+        keymap[1][f1], keymap[1][m] = 0x00BE, 0x7F06
+        kb = Keyboard(keymap, image=self.image, fast_delay=True)
+        machine = kb.machine
+
+        def check_fn():
+            kb.tap(fn, f1)
+            self.assertIn('037000', [data for _, data, _ in kb.take()])
+            kb.tap(f1)
+            self.assertIn('00003a0000000000', [data for _, data, _ in kb.take()])
+
+        check_fn()
+        for mac in (True, False):
+            kb.key(fn, True)
+            kb.key(m, True)
+            for _ in range(60):
+                # Accelerate timer ISR counters for the OEM long-press handler.
+                machine.set_gp(916, 1)
+                machine.set_gp(928, 40)
+                machine.call(0x2001AC64)
+            kb.key(m, False)
+            kb.key(fn, False)
+            kb.take()
+            self.assertEqual(bool(machine.gp(130)), mac)
+            check_fn()
+
+    def test_mac_overlays_and_transparent_fallback(self):
+        keymap = [[1] * 128 for _ in range(4)]
+        keymap[2][0:2] = [0x5221, 0x5223]  # MO(1), custom Mac MO(3)
+        keymap[0][2:5] = [4, 4, 4]
+        keymap[2][2:5] = [5, 5, 1]
+        keymap[1][2:5] = [6, 1, 1]
+        keymap[3][2] = 7
+        keymap[1][5], keymap[2][5] = 0, 5  # KC_NO blocks fallback
+        kb = Keyboard(keymap, image=self.image, mac=True, fast_delay=True)
+        for chord, usage in [((2,), 5), ((0, 2), 6), ((1, 2), 7),
+                             ((0, 1, 2), 7), ((0, 3), 5), ((0, 4), 4)]:
+            with self.subTest(chord=chord):
+                kb.tap(*chord)
+                reports = [data for ep, data, _ in kb.take() if ep == 1]
+                self.assertEqual(reports, [f'0000{usage:02x}0000000000', '0000000000000000'])
+        kb.tap(0, 5)
+        self.assertEqual(kb.take(), [])
+
+    @unittest.skipUnless(RISCV_CC, 'RISC-V build tests require riscv64-unknown-elf-gcc')
+    def test_source_build_matches_release(self):
         with tempfile.TemporaryDirectory(prefix='crush80-riscv-test-') as folder:
             elf = compile_payload(RISCV_CC, Path(folder), self.plan)
-        syms = symbols(elf)
-        self.assertEqual(audit_gp(elf), [syms['cdb_oem_common']])
-        built = assemble(self.rc2, elf, plan=self.plan)
+        self.assertEqual(assemble(self.rc2, elf, self.plan), self.image)
+
+    def test_layer_operators_and_redundant_flash_writes(self):
+        syms = symbols(self.elf)
+        self.assertEqual(audit_gp(self.elf), [syms['cdb_oem_common']])
         keymap = [[0] * 128 for _ in range(4)]
         keymap[0][0] = 0x0104  # LCTL(KC_A)
         keymap[0][1] = 0x2204  # MT(MOD_LSFT, KC_A)
@@ -220,7 +282,7 @@ class NativeHeldTests(unittest.TestCase):
         keymap[1][8] = 0x0001  # KC_TRNS -> MO(2) on layer 0
         keymap[2][2] = 0x0008  # KC_E on layer 2
         keymap[3][2] = 0x0007  # KC_D on layer 3
-        live = Live(built, keymap=keymap)
+        live = Live(self.image, keymap=keymap)
         live.run(300)
         self.assertEqual(live.m.gp(929), 8)
         self.assertEqual(live.m.device.values.get(0x8014014C), 0x0B700000)

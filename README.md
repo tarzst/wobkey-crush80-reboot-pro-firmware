@@ -5,14 +5,11 @@
 Reproducible patches for the **WOBKEY Crush 80 Reboot Pro RGB**, based on
 official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 
-The current release is [**NativeHeld — v1.3.0**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.0).
-It adds full QMK/VIA layer operators (`MO`, `TG`, `TO`, `DF`, `OSL`, `TT`,
-`FN_MO13`/`FN_MO23` Tri-Layer, multi-layer `KC_TRNS`), Tap-Hold (`MT(mod, kc)`
-and `LT(layer, kc)`) with **Quick Tap** auto-repeat and bidirectional rolling-safe
-**Permissive Hold**, **Caps Word** (`Both Shifts` or `0x7C73` `CW_TOGG`), One-Shot
-Modifiers (`OSM`), Layer-Mod (`LM`), Grave Escape (`KC_GESC`), native held
-`QK_MODS` combinations, dirty-layer flash persistence, and Telink B91 hardware
-watchdog protection (~4.0 s timeout) on top of the macOS layer fixes.
+[**NativeHeld v1.3.1**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.1)
+fixes a regression in v1.2.0 and v1.3.0: switching to Mac mode could disable
+factory Fn shortcuts, including **Fn+M** to switch back. Keep the factory
+`MO(1)` assignment in VIA. Custom Mac layouts using `MO(3)` also work.
+See [issue #1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/issues/1).
 
 **Experimental, hardware-tested on one keyboard. This is not a full QMK port.**
 Read the [validation scope and known limitations](docs/NATIVEHELD.md) before use.
@@ -23,9 +20,10 @@ The stock firmware applies hard-coded modifier and F-row translations in
 macOS mode, overriding custom VIA assignments. The patches make VIA bindings
 control the resulting keys:
 
-- Windows uses layers **0/1**; macOS uses **2/3**, including custom F-row bindings.
-- Multi-layer `KC_TRNS` searches from the highest active layer (`3 -> 2 -> 1 -> 0`)
-  down to the active OS base (`0` on Windows, `2` on macOS, or custom `DF` base).
+- The Windows base is **0** and the Mac base is **2**. The factory Fn key
+  activates **1** in both modes. You can assign `MO(3)` on **2** for a separate Mac Fn layer.
+- Explicitly active layers take priority, highest first. `KC_TRNS` continues
+  through those layers, then the OS or `DF` base, then layer 0. `KC_NO` stops lookup.
 - Full QMK/VIA layer operators: `MO`, `TG`, `TO`, `DF`, `OSL` (One-Shot Layer),
   `TT` (Tap-Toggle Layer), `LM(layer, mod)` and `FN_MO13` / `FN_MO23` Tri-Layer.
 - Tap-Hold keys `MT(mod, kc)` (`0x2000..0x3FFF`) and `LT(layer, kc)` (`0x4000..0x43FF`)
@@ -56,7 +54,7 @@ Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
 
 | Release | Scope |
 |---|---|
-| [NativeHeld v1.3.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.0) | Current release: macOS layers, full QMK/VIA layer stack (`MO`/`TG`/`TO`/`DF`/`OSL`/`TT`/`LM`/Tri-Layer/`KC_TRNS`), `MT`/`LT` Tap-Hold with Quick Tap and rolling-safe Permissive Hold, Caps Word (`Both Shifts`/`CW_TOGG`), `OSM`, `KC_GESC`, held `QK_MODS`, dirty-layer flash persistence, and hardware watchdog. |
+| [NativeHeld v1.3.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.1) | Current release: factory Fn fix, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Earlier preview: macOS layers, transparent Fn-layer keys, held `QK_MODS` and replacement VIA/macro handling. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Earlier macOS layer/F-row fix. Retains the OEM VIA handler; does not add native `QK_MODS` or `KC_TRNS`. |
 
@@ -73,7 +71,7 @@ patch and replacement components, not the manufacturer's full firmware source.
    its tag:
 
    ```bash
-   git clone --branch v1.3.0 --depth 1 \
+    git clone --branch v1.3.1 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -87,11 +85,11 @@ patch and replacement components, not the manufacturer's full firmware source.
    ```bash
    python3 tools/crush80.py info
    python3 tools/crush80.py flash \
-     firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin --yes
+     firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin --yes
    ```
 
 The flasher checks the exact image hash and permitted source CRC, waits for
-OTA success, then verifies CRC **2f4f4974** on a fresh connection. It refuses
+OTA success, then verifies CRC **0b43de9a** on a fresh connection. It refuses
 unknown target images and unlisted source versions. See the
 [transition policy and hardware-testing limits](docs/NATIVEHELD.md#flasher-policy).
 Restore your settings after the update and check your bindings after reconnecting.
@@ -103,7 +101,7 @@ For an offline packet check that does not open the keyboard:
 
 ```bash
 python3 tools/crush80.py dry-run \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin
 ```
 
 Official 0108 and RC2 rollback targets are included in the flasher policy.
@@ -112,15 +110,13 @@ if the application stops enumerating.
 
 ## Validation and known limitations
 
-Confirmed on one keyboard: native held combinations on **macOS over USB**, Fn
-layers, VIA macro access/playback, BLE typing and persistence of the native
-layout, macros and RGB settings after reconnect. RGB effect 5 matched across
-USB → BLE → USB. Native combinations over BLE/2.4 GHz have not been
-hardware-verified.
+On one keyboard over **wired USB**, Fn+Backspace toggled the backlight before
+and after switching Win → Mac → Win with Fn+M, on both the factory layout and
+a custom VIA layout. BLE and 2.4 GHz have not been retested on v1.3.1.
 
 - The retained OEM USB sender has a race reproduced in instruction emulation:
   an interrupt during FIFO copying and dirty-flag acknowledgement can lose a
-  release update. This preview does not fix it; the owner has not reported it
+  release update. This release does not fix it; the owner has not reported it
   on hardware.
 - Not every sleep, overflow or nested-interrupt case is hardware-verified.
 - Macro byte 511 is fixed and checked offline. The hardware backup already
@@ -134,6 +130,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 | Image | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.3.1 (2026-12-17)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin) | `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245` | `0b43de9a` |
 | [NativeHeld v1.3.0 (2026-11-01)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin) | `3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a` | `2f4f4974` |
 | [NativeHeld preview.2 (2026-10-31)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261031.bin) | `46c51d50748dcef47c0e1bf2b0460bf2441e626ed8f4cf73eec2498ce6c363d0` | `239d8875` |
 | [NativeHeld preview.1 (2026-10-21)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261021.bin) | `7d154c51564138a5e2307d5da40b66a432452628b826592a73795d078ed49e35` | `350ad5c5` |

@@ -1,4 +1,4 @@
-# NativeHeld — 2026-11-01 (`v1.3.0`)
+# NativeHeld — 2026-12-17 (`v1.3.1`)
 
 This document covers the hardware-tested NativeHeld application images for the
 WOBKEY Crush 80 Reboot Pro RGB, based on official USB release 0108. They add
@@ -11,7 +11,13 @@ B91 hardware watchdog protection to RC2. This is an experimental,
 hardware-tested firmware patch, not a full QMK port or a guarantee against
 bricking.
 
-- Current release (`v1.3.0`, 2026-11-01):
+- Current release (`v1.3.1`, 2026-12-17):
+  - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin`
+  - Reference ELF: `firmware/nativeheld/NativeHeld-20261217.elf`
+  - Size: 124436 bytes (`8050 / 8132` payload bytes used)
+  - SHA-256: `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245`
+  - OTA CRC: `0b43de9a`
+- Previous release (`v1.3.0`, 2026-11-01):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261101.elf`
   - Size: 124436 bytes (`8044 / 8132` payload bytes used)
@@ -32,9 +38,15 @@ bricking.
 
 ## Behavior
 
-- Windows uses layers 0/1, macOS uses 2/3, as in RC2.
-- Multi-layer `KC_TRNS` searches top-down across active layers (`3 -> 2 -> 1 -> 0`)
-  down to the effective base layer (`0` on Windows, `2` on macOS, or `DF` base).
+- Explicit layers are searched highest first, then the effective base (`0` on
+  Windows, `2` on Mac, or the `DF` layer), then layer 0. `KC_TRNS` continues
+  lookup; `KC_NO` stops it. The base still counts toward Tri-Layer activation.
+- On factory 0108, Fn is `MO(1)` in both modes. In v1.2.0 and v1.3.0 the Mac
+  base took priority over held layer 1, hiding even Fn+M to switch back.
+  The keyboard saves the OS mode independently of the VIA layout, so the
+  symptom can survive a restart with `MO(1)` still visible in VIA. v1.3.1
+  fixes lookup without remapping Fn or changing persistence. Custom `MO(3)`
+  on layer 2 still selects a separate Mac Fn layer.
 - QMK/VIA layer operators: `MO`, `TG`, `TO`, `DF`, `OSL` (One-Shot Layer),
   `TT` (Tap-Toggle Layer), `LM(layer, mod)` (`0x5000..0x507F`), and
   `FN_MO13` / `FN_MO23` Tri-Layer (`0x7700..0x7701`, `0x5F10..0x5F11`).
@@ -72,14 +84,14 @@ well as `MT`, `LT`, `OSL` and `OSM` bindings.
 ## Reproduce from C and assembly
 
 Python 3 and an RV32-capable `riscv64-unknown-elf-gcc` toolchain are required.
-The reference build used GCC 14.2.0 and binutils
-2.45.50.20251209-1ubuntu1+7build1 on Linux ARM64; package identities and hashes
-are recorded in `src/nativeheld/toolchain.json`. Compiler versions can change
+The v1.3.1 build used GCC 14.2.0 and binutils
+2.45.50.20251209-1ubuntu1+7build1 on Ubuntu amd64 (WSL2). The original
+ARM64 package hashes are in `src/nativeheld/toolchain.json`. Compiler versions can change
 code generation. The builder rejects any section or final SHA that differs
 from the tested image.
 
 ```bash
-# Verify the published hardware-tested release (350ad5c5) from its reference ELF:
+# Verify v1.3.1 (0b43de9a) from its reference ELF without a compiler:
 python3 src/build_nativeheld.py --verify
 
 # Build the current refactored source tree against src/nativeheld/plan.json:
@@ -96,23 +108,21 @@ applies the 18 entry/reset hooks. It checks every compiled section against
 application startup and initializer sources, and requires the original image
 length and tested CRC/SHA. It never opens a keyboard.
 
-`firmware/nativeheld/NativeHeld-20261021.elf` contains the reference placed
-payload for the hardware-tested `2026-10-21` release (`350ad5c5`). Subsequent
-source refactoring in `src/nativeheld/` (shared `core/oem_b91.h` memory map,
-dirty-layer tracking in `via_commands.c:keymap_write` to avoid redundant flash
-writes, and `valid_writer` inlining) reduces the placed payload from
-`7613 / 7716` to `7563 / 7716` bytes while keeping the published release image
-and flasher allowlist intact.
+`firmware/nativeheld/manifest.json` describes v1.3.1. The preview.1 placement
+and original source hashes are archived in `manifest-20261021.json`.
+`--repack` updates the development placement only. Release metadata and
+checksums stay pinned until a new image has been validated.
+
 The original vendor firmware remains proprietary; this is a binary patch with
 source for the replacement components, not the manufacturer's firmware source.
 
 ## Validation
 
-On the tested keyboard, the user confirmed native held combinations on Mac
-over USB and BLE, working Fn layers, cold startup, sleep/wake, and macro
-availability/playback in VIA.
-Read-back after reconnect confirmed the native layout, macro buffer and RGB
-settings persisted. RGB effect 5 matched after USB → BLE → USB.
+On v1.3.1 the owner tested Fn+Backspace at each step of a Win → Mac → Win
+round trip using Fn+M over wired USB. This passed on the factory 0108 layout
+and again after restoring a custom `MO(1)` / `MO(3)` layout. Read-back matched
+the original keymap, macros and RGB settings. Fn+Tab dispatch was checked in
+emulation. BLE and 2.4 GHz have not been retested on this image.
 
 The development and public checks (`tests/rc2emu/`, `tests/test_nativeheld.py`,
 `tests/nativeheld_check.c`) execute actual RV32IMC/XAndes instructions across
@@ -123,8 +133,8 @@ rejection. These models stub flash, time, endpoints or radio operations as
 appropriate. They do not prove hardware timing, every computed callback or all
 nested interrupt paths.
 
-Not confirmed on hardware: native combinations over 2.4 GHz, every
-overflow/reconnect/sleep case, and the byte-511 fix using a fresh `0xFF` tail.
+Not confirmed on hardware: every overflow/reconnect/sleep case and the
+byte-511 fix using a fresh `0xFF` tail.
 The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Known limitations
@@ -144,20 +154,19 @@ The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Flasher policy
 
-The public flasher accepts this exact target hash from official 0108, RC2,
-the checked TRNS base, the earlier NativeHeld preview, or the same NativeHeld
-image. These source CRCs are explicitly listed in `tools/crush80.py`.
-The hardware update recorded here was the earlier NativeHeld preview
-(`dca8651c`) → this image (`350ad5c5`); every accepted transition has not been
-separately exercised on hardware. Official/RC2 targets also accept `350ad5c5`
-for rollback. No generic override or image-length extension was added.
+Use `tools/crush80.py` from v1.3.1. It accepts the exact v1.3.1 image from
+official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0 or v1.3.1.
+Rollback targets from v1.3.1 are official 0108, RC2 and v1.3.0. Only the
+v1.3.0 (`2f4f4974`) → v1.3.1 (`0b43de9a`) update was exercised on hardware.
+If the restart disconnects USB/IP after OTA reports success, reattach and
+check `info` for `0b43de9a` before considering another flash.
 
 After saving settings, a deliberate update uses:
 
 ```bash
 python3 tools/crush80.py info
 python3 tools/crush80.py flash \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin --yes
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin --yes
 ```
 
 Flashing is optional and carries the limitations above. This repository update
