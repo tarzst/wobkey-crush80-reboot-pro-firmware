@@ -291,6 +291,7 @@ done:
             } else if (kind == 0x20u || kind >= 0x80u) {
                 if (layers->hold_count[l_arg] != 0) {
                     layers->hold_count[l_arg]--;
+                    cdb_queue_rgb_save();
                 }
                 if (kind == 0x80u && (layers->flags & CL_FLAG_MOMENTARY_USED) != 0) {
                     layers->oneshot_mask &= (uint8_t)~bit;

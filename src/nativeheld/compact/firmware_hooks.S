@@ -61,15 +61,13 @@ cdb_hook_physical:
     mv a0, sp
     mv a1, s0
     call cdb_physical
-    bnez a0, .Lstock
     la t0, cdb_physical_handled
+    beqz a0, .Lresume
+    addi t0, t0, -22    /* stock 0x1327e vs handled 0x13294 */
+    li t1, 7
+    sw t1, 60(sp)
+.Lresume:
     sw t0, 0(sp)
-    j cdb_restore_return
-.Lstock:
-    la t0, cdb_physical_stock
-    sw t0, 0(sp)
-    li t0, 7
-    sw t0, 60(sp)
     j cdb_restore_return
     /* RA is dead after13268: the enclosing OEM dispatch restores it from
      * its own96-byte frame before its only return. The continuation stored
@@ -122,6 +120,53 @@ cdb_hook_ready:
 cdb_oem_common:
     lbu a4, 929(gp)
     j cdb_oem_common_continue
+
+/* Restore the OEM Fn-release handoff at 0x13000 under the caller's IRQ guard.
+ * In the retired macro jump table (28 bytes): convert RGB dirty to config
+ * save once per hold. Only the stock main loop writes the flash journal. */
+    .section .text.cdb_queue_rgb_save,"ax",@progbits
+    .global cdb_queue_rgb_save
+cdb_queue_rgb_save:
+    .equ status2, 0x80b25   /* OEM_GP_ADDR + OEM_STATUS2_OFFSET */
+    lui a0, %hi(status2)
+    lbu a1, %lo(status2)(a0)
+    andi a2, a1, 0x20
+    beqz a2, .Lrgb_done
+    andi a1, a1, -33
+    ori a1, a1, 1
+    sb a1, %lo(status2)(a0)
+.Lrgb_done:
+    ret
+
+/* The USB path wipes the phase arrays after the OEM effect initializer.
+ * At the first due FLOWERS_OPEN / RAIN frame only, recover a cleared
+ * phase word. The four phases advance together but never all equal zero.
+ * Both sites are inside 0xa104's 96-byte frame (saved RA at +92, unused
+ * spill slot at +0). s1 = config. Replay the displaced brightness load
+ * into a3 (flowers) and a4 (rain); the other is dead at each site. */
+    .section .text.cdb_rgb_frame,"ax",@progbits
+    .global cdb_rgb_frame
+cdb_rgb_frame:
+    .equ phases, 0x815c4
+    lui a5, %hi(phases)
+    lw a5, %lo(phases)(a5)
+    /* GAS expands cross-section branches. Require short relocations so
+     * the linker checks both displacements in this 12-byte slot. */
+    .reloc ., R_RISCV_RVC_BRANCH, .Lseeded
+    .insn 2, 0xe381   /* c.bnez a5, .Lseeded */
+    .reloc ., R_RISCV_RVC_JUMP, .Lreseed
+    .insn 2, 0xa001   /* c.j .Lreseed */
+    .section .text.cdb_rgb_reseed,"ax",@progbits
+.Lreseed:
+    sw ra, 0(sp)
+    /* Fixed-width JAL: the cross-section relocation above uses the
+     * section-relative offset of .Lseeded before linker relaxation. */
+    jal ra, cdb_rgb_changed
+    lw ra, 0(sp)
+.Lseeded:
+    lbu a4, 2(s1)
+    mv a3, a4
+    ret
 
 /* Scoped reset frame. All callers are pinned mid-function JAL patches whose
  * original RA is dead. OEM blocks inside the scope must have no SP-relative

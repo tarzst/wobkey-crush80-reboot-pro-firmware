@@ -1,4 +1,4 @@
-# NativeHeld — 2026-12-17 (`v1.3.1`)
+# NativeHeld — 2026-12-18 (`v1.3.2`)
 
 This document covers the hardware-tested NativeHeld application images for the
 WOBKEY Crush 80 Reboot Pro RGB, based on official USB release 0108. They add
@@ -11,13 +11,19 @@ B91 hardware watchdog protection to RC2. This is an experimental,
 hardware-tested firmware patch, not a full QMK port or a guarantee against
 bricking.
 
-- Current release (`v1.3.1`, 2026-12-17):
+- Current release (`v1.3.2`, 2026-12-18):
+  - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin`
+  - Reference ELF: `firmware/nativeheld/NativeHeld-20261218.elf`
+  - Size: 124436 bytes (`8102 / 8132` payload bytes used)
+  - SHA-256: `47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90`
+  - OTA CRC: `d852d17a`
+- Previous release (`v1.3.1`, 2026-12-17):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261217.elf`
   - Size: 124436 bytes (`8050 / 8132` payload bytes used)
   - SHA-256: `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245`
   - OTA CRC: `0b43de9a`
-- Previous release (`v1.3.0`, 2026-11-01):
+- Quick Tap release (`v1.3.0`, 2026-11-01):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261101.elf`
   - Size: 124436 bytes (`8044 / 8132` payload bytes used)
@@ -68,9 +74,21 @@ bricking.
 - Independent owners retain shared modifiers/usages until the last owner releases.
 - Telink B91 hardware watchdog (`0x8014014C = 0x0B700000` ~4.0 s at 48 MHz PCLK,
   `0x80140142 = 0x80`) is armed and cleared (`0x80140143 = 0x0C`) on every
-  main-loop pass once `READY == 8`. Replacing the dead stock layer handler
-  `0x12F18..0x130B4` also removes the stock `gp+804 & 0x20` status-bit collision
-  between `MO(1)` and background RGB flash persistence (`0x1AC64` -> `0x8A000`).
+  main-loop pass once `READY == 8`.
+- The stock layer handler (`0x12F18..0x130B4`) also scheduled RGB saves on
+  Fn release. NativeHeld v1.2.0 through v1.3.1 lost that step. v1.3.2 restores
+  it: RGB hotkeys set `gp+805 & 0x20`; releasing the momentary layer clears
+  that bit and sets `gp+805 & 1`. The OEM main loop then appends the 64-byte
+  configuration to `0x83000`. The `gp+804` flag and `0x8A000` journal are
+  separate from this path. Releasing Fn without an RGB change does not
+  request a save. The VIA save command uses its own timer.
+- A separate stock USB bug cleared animation state *after* effect selection.
+  VIA still reported FLOWERS_OPEN (11) or RAIN (15), but the keys looked
+  like COLOUR_CLOUD (2) or pulsed red together. At the next frame for either
+  affected effect, v1.3.2 checks the first four animation phases. If all
+  four are zero, it calls the OEM initializer (`0x2000CD88`) before rendering.
+  Normal animation never reaches that state. The check runs in the renderer
+  because USB can clear the phases again after startup.
 - The command handler supports VIA keymap, encoder, RGB and 16 macro slots.
   The macro buffer is 512 bytes. The final 28-byte read starting at offset 504
   is accepted, matching the request made by usevia.app.
@@ -84,14 +102,14 @@ well as `MT`, `LT`, `OSL` and `OSM` bindings.
 ## Reproduce from C and assembly
 
 Python 3 and an RV32-capable `riscv64-unknown-elf-gcc` toolchain are required.
-The v1.3.1 build used GCC 14.2.0 and binutils
+The v1.3.2 build used GCC 14.2.0 and binutils
 2.45.50.20251209-1ubuntu1+7build1 on Ubuntu amd64 (WSL2). The original
 ARM64 package hashes are in `src/nativeheld/toolchain.json`. Compiler versions can change
 code generation. The builder rejects any section or final SHA that differs
 from the tested image.
 
 ```bash
-# Verify v1.3.1 (0b43de9a) from its reference ELF without a compiler:
+# Verify v1.3.2 (d852d17a) from its reference ELF without a compiler:
 python3 src/build_nativeheld.py --verify
 
 # Build the current refactored source tree against src/nativeheld/plan.json:
@@ -103,12 +121,12 @@ python3 src/build_nativeheld.py --cc /path/to/riscv64-unknown-elf-gcc --repack
 
 The builder derives the pinned transparent-layer base from RC2, compiles the
 published modules into the fixed placement in `src/nativeheld/layout.ld`, and
-applies the 18 entry/reset hooks. It checks every compiled section against
+applies 20 hooks, including two RGB render sites. It checks every compiled section against
 `plan.json`, audits `gp` register usage and symbol resolution, preserves
 application startup and initializer sources, and requires the original image
 length and tested CRC/SHA. It never opens a keyboard.
 
-`firmware/nativeheld/manifest.json` describes v1.3.1. The preview.1 placement
+`firmware/nativeheld/manifest.json` describes v1.3.2. The preview.1 placement
 and original source hashes are archived in `manifest-20261021.json`.
 `--repack` updates the development placement only. Release metadata and
 checksums stay pinned until a new image has been validated.
@@ -118,11 +136,23 @@ source for the replacement components, not the manufacturer's firmware source.
 
 ## Validation
 
+On v1.3.2 the owner confirmed correct RAIN and Fn-selected FLOWERS_OPEN
+animations after unplugging and reconnecting USB, and confirmed RGB operation
+over Bluetooth and 2.4 GHz on the same keyboard. Two reads after restoring
+the VIA layout, macros and RGB settings matched the backup.
+
+The regression tests run the OEM configuration writer and loader with
+emulated flash. Several RGB changes within one Fn hold produce one record
+for both release orders on all three transport selectors. The USB test
+compares rendered frames after the main loop clears the phases with frames
+after manual effect selection. A separate 195-frame comparison for both
+effects matched through animation wraparound.
+
 On v1.3.1 the owner tested Fn+Backspace at each step of a Win → Mac → Win
 round trip using Fn+M over wired USB. This passed on the factory 0108 layout
 and again after restoring a custom `MO(1)` / `MO(3)` layout. Read-back matched
 the original keymap, macros and RGB settings. Fn+Tab dispatch was checked in
-emulation. BLE and 2.4 GHz have not been retested on this image.
+emulation.
 
 The development and public checks (`tests/rc2emu/`, `tests/test_nativeheld.py`,
 `tests/nativeheld_check.c`) execute actual RV32IMC/XAndes instructions across
@@ -144,8 +174,6 @@ The latter is covered offline; the hardware backup already contained `0x00`.
   update. It was reproduced in instruction emulation; the user has not reported
   it on hardware. This image does not fix that race. A successful normal-use
   test does not establish that all interrupt interleavings are safe.
-- Stock RGB effect 11 remains inconsistent after startup/transport changes.
-  Avoid it; this release does not change the RGB startup implementation.
 - OTA resets settings. Export the VIA layout/macros and record RGB settings
   before an update, then restore them and check after reconnecting.
 - Recovery with the official Windows updater requires a working OTA interface.
@@ -154,19 +182,20 @@ The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Flasher policy
 
-Use `tools/crush80.py` from v1.3.1. It accepts the exact v1.3.1 image from
-official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0 or v1.3.1.
-Rollback targets from v1.3.1 are official 0108, RC2 and v1.3.0. Only the
-v1.3.0 (`2f4f4974`) → v1.3.1 (`0b43de9a`) update was exercised on hardware.
+Use `tools/crush80.py` from v1.3.2. It accepts the exact v1.3.2 image from
+official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0, v1.3.1
+or v1.3.2. Rollback targets are official 0108, RC2 and v1.3.1. The hardware
+test went from v1.3.1 through an intermediate RGB build to v1.3.2.
+Direct release transitions and rollback policy were checked offline.
 If the restart disconnects USB/IP after OTA reports success, reattach and
-check `info` for `0b43de9a` before considering another flash.
+check `info` for `d852d17a` before considering another flash.
 
 After saving settings, a deliberate update uses:
 
 ```bash
 python3 tools/crush80.py info
 python3 tools/crush80.py flash \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin --yes
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin --yes
 ```
 
 Flashing is optional and carries the limitations above. This repository update

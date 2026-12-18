@@ -15,7 +15,7 @@ from build_nativeheld import OUTPUT_SHA256, assemble, compile_payload, load_plan
 from nativeheld.elf_layout import audit_gp, sections, symbols
 from nativeheld.trns import patch as trns_patch
 from rc2emu.coldstart import Live
-from rc2emu.keyboard import Keyboard
+from rc2emu.keyboard import GP, SELECT_SENDER, Keyboard
 from test_firmware import load_tool
 
 LOCAL_RISCV_CC = ROOT.parent / 'crush80-fix/via-research-20261010/toolchain/root/usr/bin/riscv64-unknown-elf-gcc'
@@ -26,8 +26,8 @@ class NativeHeldTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rc2 = (ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin').read_bytes()
-        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin').read_bytes()
-        cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261217.elf').read_bytes()
+        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin').read_bytes()
+        cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261218.elf').read_bytes()
         cls.plan = load_plan()
 
     def test_preview_still_reconstructs_from_archived_payload(self):
@@ -44,8 +44,8 @@ class NativeHeldTests(unittest.TestCase):
         base, _ = trns_patch(self.rc2)
         for a, b in self.plan['protected_ranges']:
             self.assertEqual(self.image[a:b], base[a:b])
-        self.assertEqual(len(self.plan['hooks']), 18)
-        self.assertEqual(len({h['offset'] for h in self.plan['hooks']}), 18)
+        self.assertEqual(len(self.plan['hooks']), 20)
+        self.assertEqual(len({h['offset'] for h in self.plan['hooks']}), 20)
 
     def test_only_declared_sections_hooks_and_crc_differ(self):
         base, _ = trns_patch(self.rc2)
@@ -93,14 +93,14 @@ class NativeHeldTests(unittest.TestCase):
     def test_exact_flasher_policy_and_rollback(self):
         tool = load_tool()
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
-        for crc in (0xca2d85dc, 0xfe1aa4c2, 0x350ad5c5, 0x239d8875, 0x13dadb12, 0x2f4f4974, 0x0b43de9a):
+        for crc in (0xca2d85dc, 0xfe1aa4c2, 0x350ad5c5, 0x239d8875, 0x13dadb12, 0x2f4f4974, 0x0b43de9a, 0xd852d17a):
             tool.validate_flash_transition(OUTPUT_SHA256, crc)
         with self.assertRaises(RuntimeError):
             tool.validate_flash_transition(OUTPUT_SHA256, 0x12345678)
         for old in ('b1dcb56d42c0a2fad1006d572392630a5d4c15f92b63f1701784f732426886da',
                     '7663f2fc7357ce3f4ae7f1331577c8e0f2a1bd0f7b1c038a89a6efab31ce7d88',
-                    '3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a'):
-            tool.validate_flash_transition(old, 0x0b43de9a)
+                    'add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245'):
+            tool.validate_flash_transition(old, 0xd852d17a)
         altered = bytearray(self.image)
         altered[0x1000] ^= 1
         altered[-4:] = struct.pack('<I', ~zlib.crc32(altered[:-4]) & 0xffffffff)
@@ -229,6 +229,105 @@ class NativeHeldTests(unittest.TestCase):
             kb.take()
             self.assertEqual(bool(machine.gp(130)), mac)
             check_fn()
+
+    def test_fn_rgb_saves_once_and_survives_config_reload(self):
+        for mode in (2, 1, 0):  # USB, 2.4 GHz, BLE selectors; no radio emulation
+            for mac in (False, True):
+                for fn_first in (False, True):
+                    with self.subTest(mode=mode, mac=mac, fn_first=fn_first):
+                        self.check_rgb_journal(mode, mac, fn_first)
+
+    def check_rgb_journal(self, mode, mac, fn_first):
+        fn, effect, logo, side = 90, 45, 43, 58
+        keymap = [[1] * 128 for _ in range(4)]
+        keymap[0][fn], keymap[2][fn] = 0x5221, 0x5223
+        for layer in (keymap[1], keymap[3]):
+            layer[effect], layer[logo], layer[side] = 0x7821, 0x7F07, 0x7F0A
+        kb = Keyboard(keymap, image=self.image, mac=mac, fast_delay=True)
+        m = kb.machine
+        m.stub(SELECT_SENDER, lambda mm: 0)
+        m.cpu.csr[0x300] = 8
+        m.set_gp(339, mode)
+        m.set_gp(105, 7)
+        m.set_gp(805, 0x10)  # unrelated status bit
+        config = GP + 104
+        flash = bytearray(b'\xff' * 4096)
+        flash[:64] = m.bus.peek(config, 64)
+        writes = []
+
+        # Run the OEM journal writer and loader; model only the flash hardware.
+        def transfer(mm, write=False):
+            address, size, buf = mm.cpu.x[10:13]
+            offset = address - 0x83000
+            self.assertTrue(0 <= offset <= len(flash) - size)
+            if write:
+                writes.append((address, size))
+                flash[offset:offset + size] = mm.bus.peek(buf, size)
+            else:
+                mm.bus.poke(buf, flash[offset:offset + size])
+            return 0
+
+        m.stub(0x20008C48, transfer)
+        m.stub(0x20008CE0, lambda mm: transfer(mm, True))
+        kb.tap(fn)
+        m.call(0x2001A938)
+        self.assertEqual(writes, [])
+        kb.key(fn, True)
+        kb.tap(effect)
+        kb.tap(logo)
+        kb.tap(side)
+        kb.key(effect, True)
+        if not fn_first:
+            kb.key(effect, False)
+        m.call(0x2001A938)
+        self.assertEqual(writes, [])
+        kb.key(fn, False)
+        self.assertEqual(m.gp(805) & 0x31, 0x11)
+        if fn_first:
+            kb.key(effect, False)
+        m.call(0x2001A938)
+        kb.tap(fn)
+        m.call(0x2001A938)
+        self.assertEqual(writes, [(0x83040, 64)])
+        expected = flash[:64]
+        expected[1], expected[32], expected[36] = 9, 2, 2
+        m.bus.poke(config, bytes(64))
+        self.assertEqual(m.call(0x2000E75C, 0x83000, config, 64), 64)
+        self.assertEqual(m.bus.peek(config, 64), expected)
+
+    def test_usb_rgb_frames_match_manual_selection_after_phase_clear(self):
+        for effect in (11, 15):  # FLOWERS_OPEN, RAIN
+            with self.subTest(effect=effect):
+                live = Live(self.image)
+                m = live.m
+                # Let the real USB main loop reinitialize and then clear RGB.
+                m.set_gp(105, effect)
+                live.run(350)
+                self.assertEqual((m.gp(339), m.gp(929)), (2, 8))
+                self.assertEqual(m.bus.peek(GP + 3524, 112), bytes(112))
+                # Model a configured USB host, past the connection indicator.
+                m.set_gp(757, 1)
+                m.set_gp(808, m.gp(808) & ~4)
+                m.set_gp(807, m.gp(807) & ~2)
+                m.set_gp(106, 9)
+                m.set_gp(134, 0)
+                config = m.bus.peek(GP + 104, 64)
+
+                def frames():
+                    result = []
+                    for _ in range(3):
+                        m.set_gp(871, 40)
+                        m.call(0x2000A104)  # full OEM render dispatch and epilogue
+                        self.assertEqual(m.gp(871), 0)
+                        result.append(m.bus.peek(GP + 0x1340, 92 * 3))
+                    return result
+
+                restored = frames()
+                m.call(0x2000CD88)  # normal manual application of this effect
+                self.assertEqual(restored, frames())
+                self.assertNotEqual(restored[0], restored[1])
+                self.assertGreater(len(set(restored[0][i:i+3] for i in range(0, 276, 3))), 20)
+                self.assertEqual(m.bus.peek(GP + 104, 64), config)
 
     def test_mac_overlays_and_transparent_fallback(self):
         keymap = [[1] * 128 for _ in range(4)]

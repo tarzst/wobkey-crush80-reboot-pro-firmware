@@ -20,7 +20,7 @@ from nativeheld.trns import jal, patch as patch_trns
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/nativeheld'
 RELEASE_MANIFEST = ROOT / 'firmware/nativeheld/manifest.json'
-OUTPUT_SHA256 = 'add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245'
+OUTPUT_SHA256 = '47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90'
 TRNS_SHA256 = '31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b'
 XIP = 0x20000000
 CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-Wconversion', '-Wshadow', '-Werror', '-Wpedantic',
@@ -48,6 +48,8 @@ HOOK_SPECS = [
     ('cdb_reset_end', 0x1b758, 1, 'JAL'),
     ('cdb_reset_begin', 0x1aacc, 1, 'JAL'),
     ('cdb_reset_end', 0x1ab30, 1, 'JAL'),
+    ('cdb_rgb_frame', 0xa772, 1, 'JAL'),
+    ('cdb_rgb_frame', 0xb01a, 1, 'JAL'),
 ]
 
 
@@ -249,6 +251,7 @@ def render_script(groups, bounds, asserts=True):
         if asserts:
             lines.append(f'  ASSERT(. <= {XIP + end:#x}, "replacement region {index} overflow")')
     lines += [
+        '  ASSERT(cdb_physical_handled - cdb_physical_stock == 22, "physical continuations changed")',
         '  .forbidden 0 : { *(.data .data.* .sdata .sdata.* .bss .bss.* .sbss .sbss.* COMMON)',
         '    *(.got .got.* .iplt .rela.*) }',
         '  ASSERT(SIZEOF(.forbidden) == 0, "implicit RAM or unsupported dynamic allocation")',
@@ -382,7 +385,7 @@ def assemble(rc2, elf, plan=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin')
-    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-20261217.bin')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-20261218.bin')
     parser.add_argument('--build-dir', type=Path, default=ROOT / 'build/nativeheld')
     parser.add_argument('--cc', default='riscv64-unknown-elf-gcc')
     parser.add_argument('--repack', action='store_true', help='recompute section packing, layout.ld and plan.json')

@@ -5,11 +5,10 @@
 Reproducible patches for the **WOBKEY Crush 80 Reboot Pro RGB**, based on
 official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 
-[**NativeHeld v1.3.1**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.1)
-fixes a regression in v1.2.0 and v1.3.0: switching to Mac mode could disable
-factory Fn shortcuts, including **Fn+M** to switch back. Keep the factory
-`MO(1)` assignment in VIA. Custom Mac layouts using `MO(3)` also work.
-See [issue #1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/issues/1).
+[**NativeHeld v1.3.2**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.2)
+saves RGB changes when you release **Fn**. It also restores the correct
+**FLOWERS_OPEN** (11) and **RAIN** (15) animations after reconnecting USB,
+even when VIA already showed the right effect.
 
 **Experimental, hardware-tested on one keyboard. This is not a full QMK port.**
 Read the [validation scope and known limitations](docs/NATIVEHELD.md) before use.
@@ -22,6 +21,8 @@ control the resulting keys:
 
 - The Windows base is **0** and the Mac base is **2**. The factory Fn key
   activates **1** in both modes. You can assign `MO(3)` on **2** for a separate Mac Fn layer.
+  The [factory Fn fix](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/issues/1)
+  from v1.3.1 is included.
 - Explicitly active layers take priority, highest first. `KC_TRNS` continues
   through those layers, then the OS or `DF` base, then layer 0. `KC_NO` stops lookup.
 - Full QMK/VIA layer operators: `MO`, `TG`, `TO`, `DF`, `OSL` (One-Shot Layer),
@@ -41,8 +42,8 @@ control the resulting keys:
   release. Releasing Fn first still releases the action selected on key-down.
 - Shared modifiers and key usages remain held until their last owner releases.
 - Hardware watchdog (`0x8014014C = 0x0B700000` ~4.0 s, `0x80140142 = 0x80`) is
-  enabled and serviced on each main-loop pass, and the stock `gp+804 & 0x20`
-  status-bit collision between `MO(1)` and RGB flash persistence is eliminated.
+  enabled and serviced on each main-loop pass.
+- Cycling through several RGB effects while holding Fn schedules one save on release.
 - VIA keymap, encoder, RGB and 16 macro slots are supported. The replacement
   handler fixes the final macro-buffer read used by usevia.app and preserves
   macro byte 511.
@@ -54,7 +55,7 @@ Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
 
 | Release | Scope |
 |---|---|
-| [NativeHeld v1.3.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.1) | Current release: factory Fn fix, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
+| [NativeHeld v1.3.2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.2) | Current release: RGB and factory Fn fixes, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Earlier preview: macOS layers, transparent Fn-layer keys, held `QK_MODS` and replacement VIA/macro handling. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Earlier macOS layer/F-row fix. Retains the OEM VIA handler; does not add native `QK_MODS` or `KC_TRNS`. |
 
@@ -71,7 +72,7 @@ patch and replacement components, not the manufacturer's full firmware source.
    its tag:
 
    ```bash
-    git clone --branch v1.3.1 --depth 1 \
+   git clone --branch v1.3.2 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -85,11 +86,11 @@ patch and replacement components, not the manufacturer's full firmware source.
    ```bash
    python3 tools/crush80.py info
    python3 tools/crush80.py flash \
-     firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin --yes
+     firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin --yes
    ```
 
 The flasher checks the exact image hash and permitted source CRC, waits for
-OTA success, then verifies CRC **0b43de9a** on a fresh connection. It refuses
+OTA success, then verifies CRC **d852d17a** on a fresh connection. It refuses
 unknown target images and unlisted source versions. See the
 [transition policy and hardware-testing limits](docs/NATIVEHELD.md#flasher-policy).
 Restore your settings after the update and check your bindings after reconnecting.
@@ -101,18 +102,18 @@ For an offline packet check that does not open the keyboard:
 
 ```bash
 python3 tools/crush80.py dry-run \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin
 ```
 
-Official 0108 and RC2 rollback targets are included in the flasher policy.
+Rollback targets are official 0108, RC2 and v1.3.1.
 Software rollback requires a working OTA interface; recovery is not guaranteed
 if the application stops enumerating.
 
 ## Validation and known limitations
 
-On one keyboard over **wired USB**, Fn+Backspace toggled the backlight before
-and after switching Win → Mac → Win with Fn+M, on both the factory layout and
-a custom VIA layout. BLE and 2.4 GHz have not been retested on v1.3.1.
+On one keyboard, RAIN and Fn-selected FLOWERS_OPEN displayed correctly after
+unplugging and reconnecting **USB**. The owner also confirmed RGB operation
+over **Bluetooth** and **2.4 GHz** on this build.
 
 - The retained OEM USB sender has a race reproduced in instruction emulation:
   an interrupt during FIFO copying and dirty-flag acknowledgement can lose a
@@ -121,8 +122,6 @@ a custom VIA layout. BLE and 2.4 GHz have not been retested on v1.3.1.
 - Not every sleep, overflow or nested-interrupt case is hardware-verified.
 - Macro byte 511 is fixed and checked offline. The hardware backup already
   contained zero there, so hardware read-back did not independently verify it.
-- Stock RGB effect **11** can visually start as effect **2** while VIA still
-  reports 11. The patch does not change RGB startup behavior.
 
 Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
@@ -130,6 +129,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 | Image | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.3.2 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin) | `47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90` | `d852d17a` |
 | [NativeHeld v1.3.1 (2026-12-17)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin) | `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245` | `0b43de9a` |
 | [NativeHeld v1.3.0 (2026-11-01)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin) | `3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a` | `2f4f4974` |
 | [NativeHeld preview.2 (2026-10-31)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261031.bin) | `46c51d50748dcef47c0e1bf2b0460bf2441e626ed8f4cf73eec2498ce6c363d0` | `239d8875` |

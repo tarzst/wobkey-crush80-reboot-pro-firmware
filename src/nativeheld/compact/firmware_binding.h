@@ -21,6 +21,7 @@ extern void cdb_flash_read(uint32_t address, uint32_t length, uint8_t *destinati
 extern int cdb_flash_program(uint32_t address, uint32_t length, const uint8_t *source);
 extern void cdb_flash_erase(uint32_t address);
 extern void cdb_rgb_changed(void);
+extern void cdb_queue_rgb_save(void);
 extern const uint8_t cdb_palette[];
 extern const uint8_t cdb_brightness_table[];
 extern uint32_t vci_enter(void);

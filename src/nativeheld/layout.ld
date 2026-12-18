@@ -5,6 +5,7 @@ SECTIONS {
   .text.cdb_hook_reset_common ALIGN(2) : { *(.text.cdb_hook_reset_common) }
   .rodata.callers.0 ALIGN(4) : { *(.rodata.callers.0) }
   .text.cdb_hook_physical ALIGN(2) : { *(.text.cdb_hook_physical) }
+  .text.cdb_hook_via ALIGN(2) : { *(.text.cdb_hook_via) }
   ASSERT(. <= 0x2000cd32, "replacement region 0 overflow")
   . = 0x2000da08;
   .text.irq_guard ALIGN(4) : { *(.text) }
@@ -35,10 +36,11 @@ SECTIONS {
   .text.cdb_memzero ALIGN(2) : { *(.text.cdb_memzero) }
   ASSERT(. <= 0x2001343c, "replacement region 7 overflow")
   . = 0x20013618;
-  .text.cdb_hook_via ALIGN(2) : { *(.text.cdb_hook_via) }
+  .text.cdb_rgb_frame ALIGN(2) : { *(.text.cdb_rgb_frame) }
   ASSERT(. <= 0x20013624, "replacement region 8 overflow")
   . = 0x200136dc;
   .text.cdb_oem_common ALIGN(2) : { *(.text.cdb_oem_common) }
+  .text.cdb_rgb_reseed ALIGN(2) : { *(.text.cdb_rgb_reseed) }
   ASSERT(. <= 0x200136f4, "replacement region 9 overflow")
   . = 0x20013748;
   .rodata.characters.1 ALIGN(4) : { *(.rodata.characters.1) }
@@ -76,6 +78,10 @@ SECTIONS {
   .rodata.cch_rc2_builtin_dictionary ALIGN(4) : { *(.rodata.cch_rc2_builtin_dictionary) }
   .text.check_pending ALIGN(2) : { *(.text.check_pending) }
   ASSERT(. <= 0x2001c2d8, "replacement region 16 overflow")
+  . = 0x2001c2f0;
+  .text.cdb_queue_rgb_save ALIGN(2) : { *(.text.cdb_queue_rgb_save) }
+  ASSERT(. <= 0x2001c30c, "replacement region 17 overflow")
+  ASSERT(cdb_physical_handled - cdb_physical_stock == 22, "physical continuations changed")
   .forbidden 0 : { *(.data .data.* .sdata .sdata.* .bss .bss.* .sbss .sbss.* COMMON)
     *(.got .got.* .iplt .rela.*) }
   ASSERT(SIZEOF(.forbidden) == 0, "implicit RAM or unsupported dynamic allocation")

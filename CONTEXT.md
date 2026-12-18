@@ -1,10 +1,11 @@
 # Crush 80 firmware project context
 
-## Current result — 2026-12-17 (`v1.3.1`)
+## Current result — 2026-12-18 (`v1.3.2`)
 
-The owner's keyboard runs NativeHeld `v1.3.1` (`0b43de9a`). Explicit layers now
-take priority over the Mac base. See the December milestone below for the
-exact artifacts and wired verification on factory and custom layouts.
+The owner's keyboard runs NativeHeld `v1.3.2` (`d852d17a`). Fn release
+schedules pending RGB changes for saving. FLOWERS_OPEN and RAIN recover
+after the USB path clears their phases. The owner confirmed RGB operation
+over USB, Bluetooth and 2.4 GHz. The v1.3.1 Mac Fn fix is included.
 
 ## Previous result — 2026-11-01 (`v1.3.0`)
 
@@ -21,8 +22,8 @@ with **Quick Tap** auto-repeat and bidirectional rolling-safe **Permissive Hold*
 `KC_GESC`, held `QK_MODS` chords, dirty-layer flash persistence, and Telink B91
 hardware watchdog protection (`0x8014014C = 0x0B700000` ~4.0 s, `0x80140142 = 0x80`,
 cleared via `0x80140143 = 0x0C` on each main-loop pass), while eliminating the
-stock `0x12F18` `gp+804 & 0x20` status-bit collision with background RGB flash
-saves. Earlier `preview.1` (`7d154c51…`, `350ad5c5`) and `preview.2`
+stock `0x12F18` `gp+804 & 0x20` status-bit collision with background transport
+configuration saves. Earlier `preview.1` (`7d154c51…`, `350ad5c5`) and `preview.2`
 (`46c51d50…`, `239d8875`) remain in the repository and flasher allowlist
 (alongside `13dadb12` as an accepted source CRC). This is a functional milestone,
 not proof that every transport, interrupt and power-management case is safe.
@@ -234,3 +235,67 @@ Restored the owner's four layers, 512-byte macro buffer and VIA RGB settings.
 Two readbacks matched the pre-OTA backup. The owner repeated and passed the
 same wired test with custom Fn at position 92 (`MO(1)` / `MO(3)`). Wireless
 transports and the issue reporter's device have not been tested on this build.
+
+## 2026-12-18 — RGB save candidate and separate wired startup defect
+
+Local candidate based on 80620a1, OTA CRC `c06af9ce`, SHA-256
+`fc7bfceb626037ec987b04503fb86519327c1340edf57edf927138e361b6c5b9`,
+8086/8132 bytes. The OEM hotkeys set `gp+805 & 0x20`; the stock Fn
+release at 0x13000 turned this into bit 0, scheduling the 64-byte journal
+write at 0x83000. NativeHeld lost the handoff. Restored it on momentary
+layer release under the existing IRQ guard. The retired macro jump table
+at 0x1C2F0 hosts the 28-byte helper. No changes to startup or the renderer.
+Emulated journal reload passed on RC2 and candidate, failed on v1.3.1
+(all three transport selectors, both release orders and MO(1)/MO(3)).
+
+Owner approved this image and settings restoration. Wired OTA from v1.3.1
+returned success; verified CRC after fresh USB/IP attachment. Keymap,
+macros and VIA RGB matched the pre-OTA backup on two reads. Owner confirmed
+wireless persistence (transport unspecified). On USB after power cycling,
+VORTEX (3) and TRAVERSE (12) matched the selected effect. FLOWERS_OPEN (11)
+looked like COLOUR_CLOUD (2) but two VIA reads returned 11; RAIN (15)
+pulsed uniformly red but two VIA reads returned 15.
+
+On both 0108 and candidate, of IDs 0–18 only 11 and 15 seed nonzero data
+in the two 112-byte buffers at gp+3396 and gp+3524 in 0xCD88. Wired startup
+clears them *after* initialization (file 0x4074 and 0x4088, ILM 0x3FC4 and
+0x3FD8). Wireless branches bypass those clears. With IDs injected at the
+initializer, the candidate's emulated first render showed one color after
+USB boot vs 92 after manual init for 11, one dim red vs 42 colors for 15.
+This is separate from persistence. No additional image authorized.
+
+## 2026-12-18 — combined Fn save + USB render fix (v1.3.2)
+
+The running USB main loop also clears both buffers after calling 0xCD88
+(ILM returns 0x4154 and 0x4164, already READY in the model). A one-time
+READY fix would therefore be too early. Leave the protected startup, OTA
+and initializer bytes intact. Only the two affected render paths call
+the new helper, after checking the frame timer (0xA772 and 0xB01A).
+If the first four phases are all zero, invoke the normal effect initializer
+at 0x2000CD88 before loading brightness. The two phase patterns never
+reach that state during normal animation. No persistent sentinel needed.
+The 28-byte helper fits at 0x13618 and 0x136E4 by sharing the physical
+continuation code and moving the VIA trampoline to 0xCD26.
+
+`firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin`, 124436 bytes,
+8102/8132 payload, CRC `d852d17a`, SHA-256
+`47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90`.
+ELF SHA-256 `0ddfbc474219c22b7cf4169600359f68edbdcc9df1f1b70bd55b943ded3791d5`.
+Two builds matched. The render regression failed for 11 and 15 on both
+0108 and `c06af9ce`, passed on this candidate. Compared 195 frames per
+effect with manual selection on the first candidate, including wraparound:
+same pixels and phase buffers for all three mode selectors, one reseed
+after clear, none when already seeded. Other IDs matched for three frames.
+Cold boot with four DLM fills, VIA SET/GET through the relocated trampoline,
+Fn journal reload, 18 candidate tests and OTA dry run passed.
+
+Owner approved the combined candidate and backup/restore. Wired OTA from
+`c06af9ce` returned explicit success. USB/IP disconnected on reboot; fresh
+attachments confirmed `d852d17a` twice. Factory keymap matched the 0108
+baseline. Restored the pre-OTA layout, macros and VIA RGB (RAIN, ID 15);
+two reads matched the backup. Detached to Windows. Owner confirmed the
+wired reconnect check for RAIN and Fn-selected FLOWERS_OPEN passed on
+`d852d17a`. The owner then confirmed Bluetooth and 2.4 GHz on this image.
+Packaged the same image and ELF for v1.3.2. All 20 tests passed, including
+source reproduction, release metadata, RGB regressions and flasher policy.
+The intermediate candidate is excluded from the release allowlist.

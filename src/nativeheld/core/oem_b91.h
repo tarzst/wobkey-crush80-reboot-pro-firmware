@@ -42,7 +42,7 @@ enum {
     OEM_PRESSED_OFFSET        = 562,   /* 0x80A32: uint8_t key state (0xFF = pressed, 0x00 = released) */
     OEM_CONSUMER_OFFSET       = 792,   /* 0x80B18: 3-byte consumer report buffer */
     OEM_STATUS_OFFSET         = 804,   /* 0x80B24: dirty report bits (0x02=6KRO, 0x04=NKRO, 0x08=Cons, 0x10=Sys, 0x40=suppress) */
-    OEM_STATUS2_OFFSET        = 805,   /* 0x80B25: extra status bits (0x04=flash save, 0x20=macro, 0x40=mouse) */
+    OEM_STATUS2_OFFSET        = 805,   /* 0x80B25: 0x01=config save, 0x20=RGB dirty until Fn release */
     OEM_VIA_FLAGS_OFFSET      = 812,   /* 0x80B2C: VIA handshake/state flags */
     OEM_MACRO_FLAGS_OFFSET    = 813,   /* 0x80B2D: macro runtime flags (bit 2=request, bit 3=busy, bit 7=builtin) */
     OEM_SAVE_FLAGS_OFFSET     = 814,   /* 0x80B2E: deferred flash save trigger flags */
