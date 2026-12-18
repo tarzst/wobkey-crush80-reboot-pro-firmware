@@ -26,7 +26,7 @@ class NativeHeldTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rc2 = (ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin').read_bytes()
-        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin').read_bytes()
+        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin').read_bytes()
         cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261218.elf').read_bytes()
         cls.plan = load_plan()
 
@@ -52,6 +52,7 @@ class NativeHeldTests(unittest.TestCase):
         allowed = [(s.address - 0x20000000, s.address - 0x20000000 + s.size)
                    for s in sections(self.elf) if s.flags & 2 and s.size]
         allowed += [(h['offset'], h['offset'] + 4) for h in self.plan['hooks']]
+        allowed += [(p['offset'], p['offset'] + 4) for p in self.plan['pairing_patches']]
         allowed.append((len(base) - 4, len(base)))
         for i, (a, b) in enumerate(zip(base, self.image)):
             if a != b:
@@ -93,14 +94,15 @@ class NativeHeldTests(unittest.TestCase):
     def test_exact_flasher_policy_and_rollback(self):
         tool = load_tool()
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
-        for crc in (0xca2d85dc, 0xfe1aa4c2, 0x350ad5c5, 0x239d8875, 0x13dadb12, 0x2f4f4974, 0x0b43de9a, 0xd852d17a):
+        for crc in (0xca2d85dc, 0xfe1aa4c2, 0x350ad5c5, 0x239d8875, 0x13dadb12,
+                    0x2f4f4974, 0x0b43de9a, 0xd852d17a, 0x2e715951):
             tool.validate_flash_transition(OUTPUT_SHA256, crc)
         with self.assertRaises(RuntimeError):
             tool.validate_flash_transition(OUTPUT_SHA256, 0x12345678)
         for old in ('b1dcb56d42c0a2fad1006d572392630a5d4c15f92b63f1701784f732426886da',
                     '7663f2fc7357ce3f4ae7f1331577c8e0f2a1bd0f7b1c038a89a6efab31ce7d88',
-                    'add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245'):
-            tool.validate_flash_transition(old, 0xd852d17a)
+                    '47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90'):
+            tool.validate_flash_transition(old, 0x2e715951)
         altered = bytearray(self.image)
         altered[0x1000] ^= 1
         altered[-4:] = struct.pack('<I', ~zlib.crc32(altered[:-4]) & 0xffffffff)
@@ -229,6 +231,76 @@ class NativeHeldTests(unittest.TestCase):
             kb.take()
             self.assertEqual(bool(machine.gp(130)), mac)
             check_fn()
+
+    def test_pairing_timer_ignores_other_slots_transports_and_reset(self):
+        keys = [[0] * 128 for _ in range(4)]
+        keys[0][90] = 0x5221
+        kb = Keyboard(keys, image=self.image, fast_delay=True)
+        m = kb.machine
+        m.stub(SELECT_SENDER, lambda mm: 0)
+        kb.key(90, True)
+        m.stub(0x2000e804, lambda mm: self.fail('unexpected configuration write'))
+        m.stub(0x2000cccc, lambda mm: self.fail('unexpected reset'))
+        # Inject stale channel flags with one tick left before timeout.
+        for mode, slot, flags in ((0, 1, 8), (1, 0, 8), (2, 0, 64), (0, 0, 0x88)):
+            with self.subTest(mode=mode, slot=slot, flags=flags):
+                m.set_gp(339, mode)
+                m.set_gp(0x12d1, slot)
+                m.set_gp(806, flags)
+                m.set_gp(918, 59)
+                m.set_gp(916, 1)
+                m.set_gp(928, 40)
+                m.call(0x2001ac64)
+                self.assertEqual(m.gp(918), 0)
+
+    def test_wireless_pairing_requires_continuous_fn_and_channel_hold(self):
+        for mac in (False, True):
+            for channel in range(1, 5):
+                with self.subTest(mac=mac, channel=channel):
+                    self._check_pairing(mac, channel)
+
+    def _check_pairing(self, mac, channel):
+        keys = [[0] * 128 for _ in range(4)]
+        fn, number = 90, 16 + channel
+        layer = 3 if mac else 1
+        keys[2 if mac else 0][fn] = 0x5220 + layer
+        keys[layer][number] = 0x7f00 + channel % 4
+        kb = Keyboard(keys, image=self.image, mac=mac, fast_delay=True)
+        m = kb.machine
+        m.cpu.csr[0x300] = 8
+        m.set_gp(339, int(channel == 4))
+        m.set_gp(0x12d1, (channel - 1) % 3)  # already on the requested slot
+        events = []
+        m.stub(SELECT_SENDER, lambda mm: 0)
+        m.stub(0x2000e804, lambda mm: events.append(tuple(mm.cpu.x[11:13])) or 16)
+        m.stub(0x2000f858, lambda mm: events.append('BLE'))
+        m.stub(0x20010194, lambda mm: 0)
+        m.stub(0x2000f7b8, lambda mm: 0)
+        m.stub(0x2000f518, lambda mm: events.append(mm.cpu.x[10]))
+
+        def ticks(count):
+            for _ in range(count):
+                m.set_gp(916, 1)
+                m.set_gp(928, 40)
+                m.call(0x2001ac64)
+
+        for first, second in ((fn, number), (number, fn)):
+            kb.key(fn, True)
+            kb.key(number, True)
+            ticks(59)
+            kb.key(first, False)
+            ticks(2)
+            kb.key(second, False)
+            self.assertEqual(events, [])
+            self.assertEqual(m.gp(918), 0)
+        kb.key(fn, True)
+        kb.key(number, True)
+        ticks(59)
+        self.assertEqual(events, [])
+        ticks(1)
+        self.assertEqual(events, [(0x8a000, 16), 7 if channel == 4 else 'BLE'])
+        ticks(61)
+        self.assertEqual(len(events), 2)
 
     def test_fn_rgb_saves_once_and_survives_config_reload(self):
         for mode in (2, 1, 0):  # USB, 2.4 GHz, BLE selectors; no radio emulation

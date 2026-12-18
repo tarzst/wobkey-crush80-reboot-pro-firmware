@@ -5,10 +5,10 @@
 Reproducible patches for the **WOBKEY Crush 80 Reboot Pro RGB**, based on
 official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 
-[**NativeHeld v1.3.2**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.2)
-saves RGB changes when you release **Fn**. It also restores the correct
-**FLOWERS_OPEN** (11) and **RAIN** (15) animations after reconnecting USB,
-even when VIA already showed the right effect.
+[**NativeHeld v1.3.3**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.3)
+restores wireless pairing on long press. In Bluetooth mode, select a slot
+with **Fn + 1/2/3**, then hold **Fn** and the same number for about three
+seconds until the indicator flashes rapidly. In 2.4 GHz mode, hold **Fn + 4**.
 
 **Experimental, hardware-tested on one keyboard. This is not a full QMK port.**
 Read the [validation scope and known limitations](docs/NATIVEHELD.md) before use.
@@ -55,7 +55,7 @@ Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
 
 | Release | Scope |
 |---|---|
-| [NativeHeld v1.3.2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.3.2) | Current release: RGB and factory Fn fixes, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
+| [NativeHeld v1.3.3](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.3) | Current version: wireless pairing, RGB and factory Fn fixes, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Earlier preview: macOS layers, transparent Fn-layer keys, held `QK_MODS` and replacement VIA/macro handling. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Earlier macOS layer/F-row fix. Retains the OEM VIA handler; does not add native `QK_MODS` or `KC_TRNS`. |
 
@@ -72,7 +72,7 @@ patch and replacement components, not the manufacturer's full firmware source.
    its tag:
 
    ```bash
-   git clone --branch v1.3.2 --depth 1 \
+   git clone --branch v1.3.3 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -86,11 +86,11 @@ patch and replacement components, not the manufacturer's full firmware source.
    ```bash
    python3 tools/crush80.py info
    python3 tools/crush80.py flash \
-     firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin --yes
+     firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin --yes
    ```
 
 The flasher checks the exact image hash and permitted source CRC, waits for
-OTA success, then verifies CRC **d852d17a** on a fresh connection. It refuses
+OTA success, then verifies CRC **2e715951** on a fresh connection. It refuses
 unknown target images and unlisted source versions. See the
 [transition policy and hardware-testing limits](docs/NATIVEHELD.md#flasher-policy).
 Restore your settings after the update and check your bindings after reconnecting.
@@ -102,18 +102,18 @@ For an offline packet check that does not open the keyboard:
 
 ```bash
 python3 tools/crush80.py dry-run \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin
+  firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin
 ```
 
-Rollback targets are official 0108, RC2 and v1.3.1.
+Rollback targets are official 0108, RC2 and v1.3.2.
 Software rollback requires a working OTA interface; recovery is not guaranteed
 if the application stops enumerating.
 
 ## Validation and known limitations
 
-On one keyboard, RAIN and Fn-selected FLOWERS_OPEN displayed correctly after
-unplugging and reconnecting **USB**. The owner also confirmed RGB operation
-over **Bluetooth** and **2.4 GHz** on this build.
+The owner confirmed **Bluetooth re-pairing** on one keyboard running v1.3.3.
+The **2.4 GHz pairing** shortcut was tested in emulation only. The RGB fixes
+from v1.3.2 were verified on the same keyboard over USB, Bluetooth and 2.4 GHz.
 
 - The retained OEM USB sender has a race reproduced in instruction emulation:
   an interrupt during FIFO copying and dirty-flag acknowledgement can lose a
@@ -129,6 +129,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 | Image | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.3.3 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin) | `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f` | `2e715951` |
 | [NativeHeld v1.3.2 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin) | `47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90` | `d852d17a` |
 | [NativeHeld v1.3.1 (2026-12-17)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin) | `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245` | `0b43de9a` |
 | [NativeHeld v1.3.0 (2026-11-01)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261101.bin) | `3b6c6755b1a3b263d6e55c2a4415d7e91689ac43f897b3be970b236ef970de3a` | `2f4f4974` |

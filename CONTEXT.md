@@ -1,8 +1,14 @@
 # Crush 80 firmware project context
 
-## Current result — 2026-12-18 (`v1.3.2`)
+## Current result — 2026-12-18 (`v1.3.3`)
 
-The owner's keyboard runs NativeHeld `v1.3.2` (`d852d17a`). Fn release
+The owner's keyboard runs NativeHeld `v1.3.3` (`2e715951`). The owner
+confirmed Bluetooth re-pairing after holding Fn and the channel key.
+The 2.4 GHz pairing path was verified in emulation only.
+
+## Previous result — 2026-12-18 (`v1.3.2`)
+
+NativeHeld `v1.3.2` (`d852d17a`) fixed RGB persistence. Fn release
 schedules pending RGB changes for saving. FLOWERS_OPEN and RAIN recover
 after the USB path clears their phases. The owner confirmed RGB operation
 over USB, Bluetooth and 2.4 GHz. The v1.3.1 Mac Fn fix is included.
@@ -21,9 +27,9 @@ with **Quick Tap** auto-repeat and bidirectional rolling-safe **Permissive Hold*
 **Caps Word** (`Both Shifts` or `0x7C73` `CW_TOGG`), One-Shot Modifiers (`OSM`),
 `KC_GESC`, held `QK_MODS` chords, dirty-layer flash persistence, and Telink B91
 hardware watchdog protection (`0x8014014C = 0x0B700000` ~4.0 s, `0x80140142 = 0x80`,
-cleared via `0x80140143 = 0x0C` on each main-loop pass), while eliminating the
-stock `0x12F18` `gp+804 & 0x20` status-bit collision with background transport
-configuration saves. Earlier `preview.1` (`7d154c51…`, `350ad5c5`) and `preview.2`
+cleared via `0x80140143 = 0x0C` on each main-loop pass). The earlier theory
+of an RGB conflict with `gp+804 & 0x20` was disproved during the v1.3.2
+and v1.3.3 investigations. Earlier `preview.1` (`7d154c51…`, `350ad5c5`) and `preview.2`
 (`46c51d50…`, `239d8875`) remain in the repository and flasher allowlist
 (alongside `13dadb12` as an accepted source CRC). This is a functional milestone,
 not proof that every transport, interrupt and power-management case is safe.
@@ -299,3 +305,20 @@ wired reconnect check for RAIN and Fn-selected FLOWERS_OPEN passed on
 Packaged the same image and ELF for v1.3.2. All 20 tests passed, including
 source reproduction, release metadata, RGB regressions and flasher policy.
 The intermediate candidate is excluded from the release allowlist.
+
+## 2026-12-18 — wireless pairing hold (v1.3.3)
+
+The owner could select Bluetooth but could not re-pair. From v1.2.0 through
+v1.3.2 the OEM timer reset every tick because the replacement layer handler
+did not set `gp+804 & 0x20`. Three instruction changes in `pairing_patches`
+read the four NativeHeld hold counters and keep the unrelated reset path
+disabled. The ELF is identical to v1.3.2. Only those instruction sites and
+the CRC trailer differ in the image.
+
+`firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin`
+has SHA-256 `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f`.
+Wired OTA from `d852d17a` returned success. After USB/IP disconnected on
+restart, two fresh attachments confirmed `2e715951`. Restored the latest
+VIA keymap, macros and RGB settings and verified two matching reads.
+The owner confirmed Bluetooth re-pairing. The emulator checks the pairing
+request for all four channels, not the over-the-air exchange.

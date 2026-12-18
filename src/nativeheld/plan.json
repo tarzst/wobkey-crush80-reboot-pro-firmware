@@ -342,8 +342,8 @@
     }
   ],
   "base_sha256": "31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b",
-  "output_sha256": "47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90",
-  "output_crc": "d852d17a",
+  "output_sha256": "4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f",
+  "output_crc": "2e715951",
   "size": 124436,
   "hooks": [
     {
@@ -536,5 +536,22 @@
     "cdb_macro_poll",
     "cdb_macro_scan",
     "cdb_macro_empty"
+  ],
+  "pairing_patches": [
+    {
+      "offset": 110524,
+      "before": "83070400",
+      "after": "8327042a"
+    },
+    {
+      "offset": 110528,
+      "before": "5bf0574e",
+      "after": "6390070e"
+    },
+    {
+      "offset": 110760,
+      "before": "63420726",
+      "after": "e34e07f0"
+    }
   ]
 }

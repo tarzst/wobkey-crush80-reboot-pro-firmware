@@ -2,7 +2,7 @@
 """Reproduce the exact hardware-tested NativeHeld application image.
 
 Compiles the published C/assembly into its fixed verified placement, applies
-the TRNS and entry patches to pinned RC2, then requires the tested SHA-256.
+the TRNS, entry and pairing patches to pinned RC2, then requires the tested SHA-256.
 This program has no HID/device access and does not change the flasher policy.
 """
 import argparse
@@ -14,13 +14,14 @@ import struct
 import subprocess
 import zlib
 
+from build_firmware import branch, pack32
 from nativeheld.elf_layout import audit_gp, sections, symbols
-from nativeheld.trns import jal, patch as patch_trns
+from nativeheld.trns import i_type, jal, patch as patch_trns
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/nativeheld'
 RELEASE_MANIFEST = ROOT / 'firmware/nativeheld/manifest.json'
-OUTPUT_SHA256 = '47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90'
+OUTPUT_SHA256 = '4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f'
 TRNS_SHA256 = '31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b'
 XIP = 0x20000000
 CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-Wconversion', '-Wshadow', '-Werror', '-Wpedantic',
@@ -29,6 +30,25 @@ CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-Wconversion', '-Wshadow', '-Werror',
           '-fstack-usage', '-fno-tree-loop-distribute-patterns', '-fno-jump-tables']
 MODULES = ['compact_holds.c', 'delta_adapter.c', 'macro_stream.c', 'firmware_binding.c', 'via_commands.c']
 FIXED_SECTIONS = {'.text.cdb_hook_reset_common': 0xcccc, '.text.cdb_macro_poll': 0x13df8}
+WORKSPACE = 0x80be4
+
+
+def pairing_gate():
+    # At 0x1afb8 s0 = gp+804. Read the four aligned NativeHeld layer
+    # hold counters, not the missing OEM Fn bit. No change to the scanner's
+    # status flags. The OEM checks the current transport and selected slot.
+    counts = WORKSPACE + 480 - (0x80800 + 804)
+    return [
+        (0x1afbc, '83070400', pack32(i_type(counts, 8, 2, 15, 0x03))),  # lw a5,672(s0)
+        (0x1afc0, '5bf0574e', branch(15, 0, 1, 0x1b0a0 - 0x1afc0)),  # bnez a5,check
+        # Bit 7 of gp+806 belongs to an unrelated reset, not pairing.
+        # Keep it disabled as on v1.3.2 and clear the shared hold timer.
+        (0x1b0a8, '63420726', branch(14, 0, 4, 0x1afc4 - 0x1b0a8)),  # bltz a4,cancel
+    ]
+
+
+PAIRING_PATCHES = [{'offset': off, 'before': old, 'after': new.hex()}
+                   for off, old, new in pairing_gate()]
 HOOK_SPECS = [
     ('cdb_hook_physical', 0x13268, 0, 'JAL'),
     ('cdb_hook_synthetic', 0x8fbc, 0, 'JAL'),
@@ -86,6 +106,7 @@ def load_release_plan(path=RELEASE_MANIFEST):
         'output_crc': manifest['image']['ota_crc'],
         'size': manifest['image']['size'],
         'hooks': manifest['hooks'],
+        'pairing_patches': manifest.get('pairing_patches', []),
         'protected_ranges': manifest['protected_ranges'],
     }
 
@@ -371,6 +392,15 @@ def assemble(rc2, elf, plan=None):
         if not 0 <= offset <= len(image) - 8 or any(offset < b and a < offset + 4 for a, b in occupied):
             raise ValueError('hook overlaps payload or image trailer')
         image[offset:offset + 4] = struct.pack('<I', jal(rd, target - XIP - offset))
+    patches = plan.get('pairing_patches', [])
+    if patches:
+        if patches != PAIRING_PATCHES or symbols(elf)['cdb_workspace'] != WORKSPACE:
+            raise ValueError('unexpected pairing gate or workspace')
+        for patch in patches:
+            offset = patch['offset']
+            if image[offset:offset + 4].hex() != patch['before']:
+                raise ValueError('unexpected OEM pairing instruction')
+            image[offset:offset + 4] = bytes.fromhex(patch['after'])
     image[-4:] = struct.pack('<I', ~zlib.crc32(image[:-4]) & 0xffffffff)
     for a, b in plan['protected_ranges']:
         if image[a:b] != base[a:b]:
@@ -385,7 +415,7 @@ def assemble(rc2, elf, plan=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin')
-    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-20261218.bin')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin')
     parser.add_argument('--build-dir', type=Path, default=ROOT / 'build/nativeheld')
     parser.add_argument('--cc', default='riscv64-unknown-elf-gcc')
     parser.add_argument('--repack', action='store_true', help='recompute section packing, layout.ld and plan.json')

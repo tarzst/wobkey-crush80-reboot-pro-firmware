@@ -1,11 +1,11 @@
 {
-  "release": "NativeHeld v1.3.2 (2026-12-18)",
-  "status": "Experimental. RGB verified on one Reboot Pro RGB over USB, Bluetooth and 2.4 GHz. See docs/NATIVEHELD.md.",
+  "release": "NativeHeld v1.3.3 (2026-12-18)",
+  "status": "Experimental. Bluetooth re-pairing verified on one Reboot Pro RGB. 2.4 GHz pairing checked in emulation only. See docs/NATIVEHELD.md.",
   "image": {
-    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin",
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin",
     "size": 124436,
-    "sha256": "47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90",
-    "ota_crc": "d852d17a"
+    "sha256": "4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f",
+    "ota_crc": "2e715951"
   },
   "base_sha256": "31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b",
   "allocated_bytes": 8102,
@@ -179,14 +179,14 @@
     "sha256": "0ddfbc474219c22b7cf4169600359f68edbdcc9df1f1b70bd55b943ded3791d5"
   },
   "hardware_confirmed": [
-    "Wired OTA from an intermediate build and post-reboot CRC readback",
+    "Wired OTA from v1.3.2 and post-reboot CRC readback",
     "VIA keymap, macros and RGB settings restored and read back",
-    "RAIN and Fn-selected FLOWERS_OPEN rendered correctly after wired USB reconnection",
-    "Owner confirmed RGB operation over Bluetooth and 2.4 GHz"
+    "Owner confirmed Bluetooth re-pairing by holding Fn and the selected channel key"
   ],
   "limitations_document": "docs/NATIVEHELD.md",
   "sources": {
-    "src/build_nativeheld.py": "bcd92effb08c671e5547bbc3af5a5c25c51492c85de93bd70f34c1125b7ae5e7",
+    "src/build_firmware.py": "975e730fd7ce9e55fc45f38cfa4431a07fb00e2586d69af5b9f0b318c8a17d2d",
+    "src/build_nativeheld.py": "2715b35011be02de21b8bd021f835559779aec02ba6f754afd618e28b2ea8ae2",
     "src/nativeheld/compact/compact_holds.c": "544c18cae17ea343d258f1e44061fcb70e0325cda6bb17a527818053a96f10ec",
     "src/nativeheld/compact/compact_holds.h": "356f4785b178009b19a9017e79fab0404e59a26af360f847a86694fd0f18f9a9",
     "src/nativeheld/compact/delta_adapter.c": "a34dfce9c34260fa57f6314f8fa982a04d56ffe164a101c84644250e66e980ae",
@@ -195,7 +195,7 @@
     "src/nativeheld/compact/firmware_binding.h": "b27603fae315d9bda5268febf282617105958ea43a4391b03672359f88701c79",
     "src/nativeheld/compact/firmware_hooks.S": "8bcd9026e1b367ea3323449c08ea6e44ee44f602f0c042b66d5e47391c275b43",
     "src/nativeheld/compact/macro_stream.c": "85423639047b94b9f4b39abb4f8b3a6bba778ff50e9822a193c7dff60413baf4",
-    "src/nativeheld/compact/macro_stream.h": "7770cb1a3c4b73615a25ff1c27fd80e2bf91622dff393efe3e8c21c3ba8cb3f2",
+    "src/nativeheld/compact/macro_stream.h": "0773c3afe4d60cad164cc64d06eb013487ff06b5857edfcda307042ff55f7459",
     "src/nativeheld/compact/rc2_builtin_dictionary.h": "003ee0d3d33f618c4213f4e96719fbdca73f44f098a941661cd801bf7926b2f1",
     "src/nativeheld/compact/via_commands.c": "d728b28e3a7ec94c5051590b048a566d97261906fd9bce9dbf197fed6bb9a300",
     "src/nativeheld/core/freestanding_memory.c": "4ad889f38189e709f5bbd18658804e8f7f06dcc41852a58e302e38909b8689d7",
@@ -204,7 +204,7 @@
     "src/nativeheld/core/via_core.h": "048b7f13d4ffcfe914001161568a5e8f97ac5ca659e1cbe3bb2add628b60dd01",
     "src/nativeheld/elf_layout.py": "c36a5aeaab51152066273a0945c69435d59d3ea205cafd29da673d89a4d578a8",
     "src/nativeheld/layout.ld": "4353f5644bbb42c539d1b5d00503a10114e4b0db98c3fce4e3e5a73a79218761",
-    "src/nativeheld/plan.json": "7adb2ae8efa54c90023d1fec7ad4d986050bd4604e6b209cbde02cb74d4207c0",
+    "src/nativeheld/plan.json": "1c691791c6841bd8deb16ce3f2c9de92cbce91bf8638aec8eba56fc637fb0d55",
     "src/nativeheld/toolchain.json": "989f98480560a3597e22587f25b27fa7b014e637862b67ebf120b6d4396c028a",
     "src/nativeheld/trns.py": "08e565a69d43f542a686377ee45cebfc43859dd5d8fb11c4114f7941df7c858d"
   },
@@ -546,6 +546,23 @@
       "address": 536986352,
       "size": 28,
       "sha256": "1fa824afc8c28369eacb127107f6ff261ba71c610da21838f7deaa7e05852afa"
+    }
+  ],
+  "pairing_patches": [
+    {
+      "offset": 110524,
+      "before": "83070400",
+      "after": "8327042a"
+    },
+    {
+      "offset": 110528,
+      "before": "5bf0574e",
+      "after": "6390070e"
+    },
+    {
+      "offset": 110760,
+      "before": "63420726",
+      "after": "e34e07f0"
     }
   ]
 }

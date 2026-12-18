@@ -80,6 +80,8 @@ typedef struct {
 
 _Static_assert(sizeof(cm_engine) == 28, "macro engine metadata changed");
 _Static_assert(sizeof(cl_state) == 32, "layer state metadata changed");
+_Static_assert(offsetof(cl_state, hold_count) == 0 && sizeof(((cl_state *)0)->hold_count) == 4,
+               "pairing timer reads one word at the start of layer state");
 _Static_assert(offsetof(cm_memory, engine) == 420 && offsetof(cm_memory, cache) == 448 &&
                offsetof(cm_memory, layers) == 480 && sizeof(cm_memory) == 512,
                "macro workspace no longer fits original cache");

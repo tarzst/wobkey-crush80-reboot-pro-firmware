@@ -1,4 +1,4 @@
-# NativeHeld — 2026-12-18 (`v1.3.2`)
+# NativeHeld — 2026-12-18 (`v1.3.3`)
 
 This document covers the hardware-tested NativeHeld application images for the
 WOBKEY Crush 80 Reboot Pro RGB, based on official USB release 0108. They add
@@ -11,13 +11,19 @@ B91 hardware watchdog protection to RC2. This is an experimental,
 hardware-tested firmware patch, not a full QMK port or a guarantee against
 bricking.
 
-- Current release (`v1.3.2`, 2026-12-18):
+- Current release (`v1.3.3`, 2026-12-18):
+  - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin`
+  - Reference ELF: `firmware/nativeheld/NativeHeld-20261218.elf` (same payload as v1.3.2)
+  - Size: 124436 bytes (`8102 / 8132` payload bytes used)
+  - SHA-256: `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f`
+  - OTA CRC: `2e715951`
+- Previous release (`v1.3.2`, 2026-12-18):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261218.elf`
   - Size: 124436 bytes (`8102 / 8132` payload bytes used)
   - SHA-256: `47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90`
   - OTA CRC: `d852d17a`
-- Previous release (`v1.3.1`, 2026-12-17):
+- Earlier release (`v1.3.1`, 2026-12-17):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261217.elf`
   - Size: 124436 bytes (`8050 / 8132` payload bytes used)
@@ -75,6 +81,13 @@ bricking.
 - Telink B91 hardware watchdog (`0x8014014C = 0x0B700000` ~4.0 s at 48 MHz PCLK,
   `0x80140142 = 0x80`) is armed and cleared (`0x80140143 = 0x0C`) on every
   main-loop pass once `READY == 8`.
+- Replacing the stock layer handler in v1.2.0 stopped setting `gp+804 & 0x20`.
+  Channel selection still worked, but the OEM pairing timer at `gp+918`
+  reset on every tick. In v1.3.3 the instructions at `0x1AFBC` and `0x1AFC0`
+  check the four NativeHeld layer hold counts as one aligned word. The OEM
+  timer still checks the channel key, transport and selected Bluetooth slot.
+  At `0x1B0A8`, bit 7 of `gp+806` cancels the timer so the unrelated reset
+  path remains disabled. No other users of the old Fn flag are re-enabled.
 - The stock layer handler (`0x12F18..0x130B4`) also scheduled RGB saves on
   Fn release. NativeHeld v1.2.0 through v1.3.1 lost that step. v1.3.2 restores
   it: RGB hotkeys set `gp+805 & 0x20`; releasing the momentary layer clears
@@ -102,14 +115,14 @@ well as `MT`, `LT`, `OSL` and `OSM` bindings.
 ## Reproduce from C and assembly
 
 Python 3 and an RV32-capable `riscv64-unknown-elf-gcc` toolchain are required.
-The v1.3.2 build used GCC 14.2.0 and binutils
+The v1.3.3 build used GCC 14.2.0 and binutils
 2.45.50.20251209-1ubuntu1+7build1 on Ubuntu amd64 (WSL2). The original
 ARM64 package hashes are in `src/nativeheld/toolchain.json`. Compiler versions can change
 code generation. The builder rejects any section or final SHA that differs
 from the tested image.
 
 ```bash
-# Verify v1.3.2 (d852d17a) from its reference ELF without a compiler:
+# Verify v1.3.3 (2e715951) from its reference ELF without a compiler:
 python3 src/build_nativeheld.py --verify
 
 # Build the current refactored source tree against src/nativeheld/plan.json:
@@ -121,12 +134,13 @@ python3 src/build_nativeheld.py --cc /path/to/riscv64-unknown-elf-gcc --repack
 
 The builder derives the pinned transparent-layer base from RC2, compiles the
 published modules into the fixed placement in `src/nativeheld/layout.ld`, and
-applies 20 hooks, including two RGB render sites. It checks every compiled section against
+applies 20 hooks and three in-place pairing instructions. It checks the
+original bytes at all three sites and every compiled section against
 `plan.json`, audits `gp` register usage and symbol resolution, preserves
 application startup and initializer sources, and requires the original image
 length and tested CRC/SHA. It never opens a keyboard.
 
-`firmware/nativeheld/manifest.json` describes v1.3.2. The preview.1 placement
+`firmware/nativeheld/manifest.json` describes v1.3.3. The preview.1 placement
 and original source hashes are archived in `manifest-20261021.json`.
 `--repack` updates the development placement only. Release metadata and
 checksums stay pinned until a new image has been validated.
@@ -135,6 +149,12 @@ The original vendor firmware remains proprietary; this is a binary patch with
 source for the replacement components, not the manufacturer's firmware source.
 
 ## Validation
+
+The owner confirmed Bluetooth re-pairing on v1.3.3 after a wired update from
+v1.3.2. Two reads matched the pre-update VIA keymap, macros and RGB settings.
+Emulation covers all three Bluetooth channels and 2.4 GHz, both `MO(1)` and
+`MO(3)`, early release of either key and a single pairing request at tick 60.
+Pairing with a physical 2.4 GHz receiver has not been verified on v1.3.3.
 
 On v1.3.2 the owner confirmed correct RAIN and Fn-selected FLOWERS_OPEN
 animations after unplugging and reconnecting USB, and confirmed RGB operation
@@ -182,20 +202,19 @@ The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Flasher policy
 
-Use `tools/crush80.py` from v1.3.2. It accepts the exact v1.3.2 image from
-official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0, v1.3.1
-or v1.3.2. Rollback targets are official 0108, RC2 and v1.3.1. The hardware
-test went from v1.3.1 through an intermediate RGB build to v1.3.2.
-Direct release transitions and rollback policy were checked offline.
+Use `tools/crush80.py` from v1.3.3. It accepts the exact v1.3.3 image from
+official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0, v1.3.1,
+v1.3.2 or v1.3.3. Rollback targets are official 0108, RC2 and v1.3.2.
+Transitions other than v1.3.2 → v1.3.3 were checked offline.
 If the restart disconnects USB/IP after OTA reports success, reattach and
-check `info` for `d852d17a` before considering another flash.
+check `info` for `2e715951` before considering another flash.
 
 After saving settings, a deliberate update uses:
 
 ```bash
 python3 tools/crush80.py info
 python3 tools/crush80.py flash \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin --yes
+  firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin --yes
 ```
 
 Flashing is optional and carries the limitations above. This repository update
