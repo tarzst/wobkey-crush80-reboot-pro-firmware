@@ -64,7 +64,10 @@ APPROVED_FLASH_IMAGES = {
          'from_crcs': (0xCA2D85DC, 0xFE1AA4C2, 0x350AD5C5, 0x239D8875, 0x13DADB12, 0x2F4F4974, 0x0B43DE9A, 0xD852D17A, 0x2E715951, 0x94381247)},
     '21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf':
         {'name': '20261228 NativeHeld v1.3.4', 'crc': 0x94381247,
-         'from_crcs': (0xCA2D85DC, 0xFE1AA4C2, 0x350AD5C5, 0x239D8875, 0x13DADB12, 0x2F4F4974, 0x0B43DE9A, 0xD852D17A, 0x2E715951, 0x94381247)},
+         'from_crcs': (0xCA2D85DC, 0xFE1AA4C2, 0x350AD5C5, 0x239D8875, 0x13DADB12, 0x2F4F4974, 0x0B43DE9A, 0xD852D17A, 0x2E715951, 0x94381247, 0xAC97B4FA)},
+    'f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea':
+        {'name': 'NativeHeld v1.4.0-preview.1 (SignalRGB USB)', 'crc': 0xAC97B4FA,
+         'from_crcs': (0x94381247,)},
 }
 
 def reject_unsafe_image(image):

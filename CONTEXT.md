@@ -404,3 +404,81 @@ latency. No separate result was reported for each wireless transport.
 The v1.3.4 files use the installed image and matching ELF. The public
 flasher omits the intermediate build and permits rollback to v1.3.3, RC2
 or official 0108.
+
+## 2026-12-28 — experimental per-key USB lighting (offline)
+
+`feat/per-key-rgb` starts at v1.3.4. See `docs/PER-KEY-RGB.ru.md` for
+the SignalRGB plugin, C8 v1 protocol, memory ownership and model limits.
+`src/build_perkey.py` overlays the pinned v1.3.4 binary. Two builds of
+`build/perkey/emulator.bin` matched: 124436 bytes, CRC `ac97b4fa`, SHA-256
+`f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea`.
+Both palette readers, all 19 effect IDs, the USB receive and reply paths,
+recovery from incomplete frames and the LED driver's GRB symbols were
+checked in emulation. A separate model run handled 32 frames with concurrent
+key events in about 1.08 simulated seconds, then timed out to hardware
+control. This is not a physical throughput measurement. No hardware tests,
+OTA allowlist changes or release approval for this build.
+
+## 2026-12-28 — C8 v1 installed on the owner's board
+
+The owner approved the exact `ac97b4fa` image, plugin installation and
+settings restore. Closing SignalRGB freed USB for WSL. Backed up v1.3.4
+twice with identical reads. A local flasher copy allowed only this image
+from `94381247` and the reverse rollback. The single OTA transfer returned
+success; USB/IP dropped on reboot. Fresh connections confirmed `ac97b4fa`
+and the stock 0108 keymap. Restored macros, 20 keymap chunks and RGB;
+two reads matched the backup. The keyboard answered the C8 v1 capability
+probe on wired USB with the exact expected 32 bytes. Returned the board
+to Windows, installed `signalrgb/Crush80.js` and restarted SignalRGB 2.5.86.
+The owner confirmed working presets and desktop capture. The SignalRGB graph
+showed about 20–30 FPS, most recently 23 FPS. Physical LED refresh rate and
+input latency were not measured. Closing SignalRGB restored onboard effects.
+
+Added a plugin-only Lighting Control selector (SignalRGB / Keyboard) and
+installed it with SignalRGB closed. The mock checks startup in Keyboard
+mode, negotiation on entry into SignalRGB, and a single release followed by
+silence on return to Keyboard. All 31 tests passed. The owner confirmed
+that switching control in both directions works while SignalRGB stays
+open in Windows. Firmware remains `ac97b4fa`.
+
+## 2026-12-28 — SignalRGB Performance Mode
+
+The owner's pre-Turbo inspector screenshot for Neon Shift shows 21 current
+FPS, 13 ms mean frame time and 32 ms mean delay, 92 named LEDs and no
+active conflicts. The plugin now offers Normal (default) and Turbo. Turbo
+requests `setFrameRateTarget(60)` only after negotiation. Reverting to
+Normal, releasing control or losing acknowledgments restores a ~30 ms wait
+with target 33. Installed the plugin update with a backup. The 31 tests
+passed, including mock checks of timing changes and packet continuity.
+The owner's Turbo screenshot on the same Neon Shift effect shows 33 current
+FPS, 13 ms mean frame time and 15 ms mean delay. The 60-second plot stays
+near 33 FPS. These are plugin readings; simultaneous typing under Turbo and
+physical LED timing remain unverified.
+
+Added and installed the optional Extreme target (120 FPS) in the plugin
+only. Normal remains the default. All 31 tests passed, including transitions
+between targets, packet sequence continuity and continued streaming if the
+host throws on the requested target. The owner typed for a minute in
+Extreme with Neon Shift. Inspector plugin CRC `3f481f1e` matches the
+installed Extreme-capable JS. The graph stayed near 33 FPS with 13 ms mean
+frame time and 15 ms mean delay, matching Turbo. The cause of the unchanged
+wait is undetermined. The owner reported that typing felt the same as with
+SignalRGB off. No input latency or key loss measurements were taken.
+
+## 2026-12-28 — NativeHeld v1.4.0-preview.1
+
+The local `feat/per-key-rgb` preview packages the installed `ac97b4fa`
+image unchanged. `firmware/nativeheld/manifest-perkey.json` records the
+v1.3.4 base, preview, overlay ELF and plugin. `src/build_perkey.py --verify`
+reconstructs it offline. A fixed object basename removes GCC temporary
+filenames from the ELF string table. Independent builds matched for both
+the binary and ELF. The v1.3.4 manifest and payload remain unchanged.
+
+The plugin defaults to Turbo, retains Normal and maps stale test selections
+to Turbo. The Windows copy was updated and verified on disk (plugin CRC
+`c4972319`). The earlier hardware runs tested both lighting controls and
+the 60 FPS target; loading this final plugin revision still needs confirmation.
+Only the exact v1.3.4 ↔ preview pair was added to the flasher. Each dry run
+generated 2595 reports. The downgrade has not been performed on hardware.
+All 33 tests passed with GCC and QuickJS. A separate run of 13 NativeHeld
+behavior tests against the preview also passed.

@@ -5,6 +5,11 @@
 Воспроизводимые патчи для **WOBKEY Crush 80 Reboot Pro RGB** на основе
 официальной прошивки WOBLAB от 2026-06-18, USB-версия **0108**.
 
+**[SignalRGB по USB: v1.4.0-preview.1](docs/PER-KEY-RGB.ru.md)** добавляет
+управление цветом отдельных клавиш и переключение между SignalRGB и эффектами
+клавиатуры. Для установки с v1.3.4 и отката используйте инструкцию по ссылке.
+**OTA сбрасывает настройки.** Ниже описана стабильная версия.
+
 [**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
 исправляет гонку, из-за которой при одновременных нажатиях клавиатура могла
 пропустить отпускание клавиши по **USB, Bluetooth и 2,4 ГГц**. Менять назначения
@@ -72,7 +77,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 Оригинальная прошивка производителя остаётся проприетарной: здесь опубликованы
 исходники патча и заменённых компонентов, а не всей заводской прошивки.
 
-## Установка NativeHeld по USB
+## Установка NativeHeld v1.3.4 по USB
 
 1. Экспортируйте раскладку и макросы из VIA, запишите настройки RGB.
    **OTA сбрасывает настройки.**
@@ -138,6 +143,7 @@ python3 tools/crush80.py dry-run \
 
 | Образ | SHA-256 | OTA CRC |
 |---|---|---|
+| [SignalRGB v1.4.0-preview.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin) | `f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea` | `ac97b4fa` |
 | [NativeHeld v1.3.4 (2026-12-28)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin) | `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf` | `94381247` |
 | [NativeHeld v1.3.3 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin) | `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f` | `2e715951` |
 | [NativeHeld v1.3.2 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin) | `47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90` | `d852d17a` |

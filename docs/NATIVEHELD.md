@@ -233,6 +233,10 @@ The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Flasher policy
 
+For the [SignalRGB preview](PER-KEY-RGB.md), use the **preview** copy of
+`tools/crush80.py` for both directions. It adds only `94381247` → `ac97b4fa`
+and `ac97b4fa` → `94381247`. The following policy describes the stable release.
+
 Use `tools/crush80.py` from v1.3.4. It accepts the exact v1.3.4 image from
 official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0, v1.3.1,
 v1.3.2, v1.3.3 or v1.3.4. Rollback targets are official 0108, RC2 and v1.3.3.

@@ -1,0 +1,28 @@
+{
+  "version": "v1.4.0-preview.1",
+  "protocol": "C8 v1",
+  "transport": "USB 320f:5055",
+  "led_count": 92,
+  "base": {
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin",
+    "bytes": 124436,
+    "sha256": "21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf",
+    "crc": "94381247"
+  },
+  "image": {
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin",
+    "bytes": 124436,
+    "sha256": "f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea",
+    "crc": "ac97b4fa"
+  },
+  "overlay": {
+    "file": "firmware/nativeheld/PerKey-v1.4.0-preview.1.elf",
+    "bytes": 20660,
+    "sha256": "09086df9b809c9038975ef9c06668091f448b57a99241445cbdeee912bacc269"
+  },
+  "plugin": {
+    "file": "signalrgb/Crush80.js",
+    "bytes": 5607,
+    "sha256": "cdc3f97c8363c4830789be045deced3f62d209814dd82dc9068b0a5e3c7f2561"
+  }
+}
