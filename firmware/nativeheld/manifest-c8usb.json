@@ -1,0 +1,37 @@
+{
+  "version": "v1.4.1",
+  "transport": "USB 320f:5055",
+  "led_count": 92,
+  "protocols": [
+    "HID LampArray",
+    "C8 v2"
+  ],
+  "via_macro_playback": false,
+  "base": {
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin",
+    "bytes": 124436,
+    "sha256": "f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea",
+    "crc": "ac97b4fa"
+  },
+  "image": {
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin",
+    "bytes": 124436,
+    "sha256": "01a12c2b856abe08be0db95afb7e6b9f65f2e458fca0d260f259df418b62c622",
+    "crc": "29740187"
+  },
+  "overlay": {
+    "file": "firmware/nativeheld/C8USB-v1.4.1.elf",
+    "bytes": 25984,
+    "sha256": "375a56e4606dc78a3e987e13f2453cb61648c284b33e0a4f747cb86e7261e18b"
+  },
+  "plugin": {
+    "file": "signalrgb/c8usb/Crush80.js",
+    "bytes": 6217,
+    "sha256": "4db50eae156e9b8678ce1153930d645fa707cb035077865d930fd60e8d8e25bd"
+  },
+  "artwork": {
+    "file": "signalrgb/Crush80.png",
+    "bytes": 139374,
+    "sha256": "6c2c940705f8e6abc550aa0a1bbb37d2bee489eefdf07b9ccc8f6a61855691aa"
+  }
+}

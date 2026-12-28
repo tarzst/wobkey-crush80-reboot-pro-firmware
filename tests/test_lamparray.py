@@ -7,6 +7,7 @@ import zlib
 from test_perkey import FRAME, PROBE, RELEASE, STAMP, TOKEN, Wired, ack, configure, packet
 from build_perkey import OUTPUT_SHA256 as PREVIEW, verify
 from lamparray import ART, OUTPUT_SHA256, candidate, descriptor, verify as verify_release
+from c8usb import OUTPUT_SHA256 as C8_USB
 from test_firmware import load_tool
 from rc2emu.coldstart import Live
 from rc2emu.machine import GP, Machine
@@ -120,11 +121,11 @@ class LampArrayTests(unittest.TestCase):
     def test_exact_upgrade_and_rollback(self):
         tool = load_tool()
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
-        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'], (0xac97b4fa,))
+        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'], (0xac97b4fa, 0x29740187))
         tool.validate_flash_transition(OUTPUT_SHA256, 0xac97b4fa)
         tool.validate_flash_transition(tool.reject_unsafe_image(verify()), 0x0f7ea785)
         for digest in tool.APPROVED_FLASH_IMAGES:
-            if digest != PREVIEW:
+            if digest not in (PREVIEW, C8_USB):
                 with self.assertRaises(RuntimeError):
                     tool.validate_flash_transition(digest, 0x0f7ea785)
         altered = bytearray(self.image)

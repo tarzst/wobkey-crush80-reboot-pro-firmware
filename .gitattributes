@@ -1,2 +1,3 @@
 # Preserve the packaged plugin hash on Windows checkouts.
 signalrgb/*.js text eol=lf
+signalrgb/c8usb/*.js text eol=lf

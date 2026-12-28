@@ -83,40 +83,49 @@ def interface(original):
 
 
 def compile_overlay(original, compiler='riscv64-unknown-elf-gcc'):
-    hid = interface(original)
+    return link(original, compiler, 'lamparray', interface(original), SLOTS)
+
+
+def link(original, compiler, source, hid, slots):
     with tempfile.TemporaryDirectory() as tmp:
         out = Path(tmp)
         (out / 'interface.bin').write_bytes(hid)
         (out / 'keys.bin').write_bytes(compact_keys(original))
         script = ['SECTIONS {']
-        for name, (start, end) in SLOTS.items():
+        for name, (start, end) in slots.items():
             script.append(f'.{name} {BASE+start:#x} : {{ *(.{name}) }}')
             script.append(f'ASSERT(. <= {BASE+end:#x}, "{name} overflow")')
         (out / 'lab.ld').write_text('\n'.join(script + ['}']))
         gcc = [compiler, '-march=rv32imac_zicsr', '-mabi=ilp32']
-        subprocess.run(gcc + ['-c', f'-DREPORT_BYTES={len(hid)}', ROOT / 'lamparray.S',
-                              '-o', 'lamparray.o'], cwd=out, check=True)
-        subprocess.run(gcc + ['-nostdlib', '-Wl,--no-relax', '-T', 'lab.ld', 'lamparray.o',
+        subprocess.run(gcc + ['-c', f'-DREPORT_BYTES={len(hid)}', ROOT / f'{source}.S',
+                              '-o', f'{source}.o'], cwd=out, check=True)
+        subprocess.run(gcc + ['-nostdlib', '-Wl,--no-relax', '-T', 'lab.ld', f'{source}.o',
                               '-o', 'lab.elf'], cwd=out, check=True)
         return (out / 'lab.elf').read_bytes()
 
 
 def assemble(original, elf):
+    image, sizes = place(original, elf, interface(original), SLOTS)
+    if hashlib.sha256(image).hexdigest() != OUTPUT_SHA256:
+        raise ValueError('image differs from the hardware-tested LampArray release')
+    return image, sizes
+
+
+def place(original, elf, hid, slots):
     image = bytearray(original)
     sizes = {}
     for s in sections(elf):
         if not s.size or not s.flags & 2:
             continue
         name = s.name[1:]
-        a, b = SLOTS[name]
+        a, b = slots[name]
         if name in sizes or s.kind != 1 or s.address != BASE + a or s.size > b-a:
             raise ValueError(s.name)
         if name == 'descriptor' and s.size != b-a:
             raise ValueError('report descriptor handler must fall through at 0x9ffc')
         sizes[name] = s.size
         image[a:b] = s.data.ljust(b-a, b'\0')
-    hid = interface(original)
-    if sizes.keys() != SLOTS.keys() or image[:0x8bb4] != original[:0x8bb4] or \
+    if sizes.keys() != slots.keys() or image[:0x8bb4] != original[:0x8bb4] or \
             image[0x1dca0:] != original[0x1dca0:] or \
             image[0x1ba1c:0x1ba1c+len(hid)] != hid or \
             image[0x1c974:0x1ca5d] != original[0x1c974:0x1ca5d]:
@@ -124,8 +133,6 @@ def assemble(original, elf):
     image[-4:] = (~zlib.crc32(image[:-4]) & 0xffffffff).to_bytes(4, 'little')
     if len(image) != 124436 or zlib.crc32(image) != 0xffffffff:
         raise ValueError('bad image size or CRC')
-    if hashlib.sha256(image).hexdigest() != OUTPUT_SHA256:
-        raise ValueError('image differs from the hardware-tested LampArray release')
     return bytes(image), sizes
 
 
@@ -137,10 +144,14 @@ def candidate(compiler='riscv64-unknown-elf-gcc'):
 
 
 def manifest():
-    entries = {'version': VERSION, 'transport': 'USB 320f:5055', 'led_count': 92,
-               'protocols': ['HID LampArray', 'C8 v1'], 'via_macro_playback': False}
-    for key, path in [('base', PREVIOUS), ('image', IMAGE), ('overlay', OVERLAY),
-                      ('plugin', PLUGIN), ('artwork', ART)]:
+    return lighting_manifest(VERSION, 'C8 v1', IMAGE, OVERLAY, PLUGIN)
+
+
+def lighting_manifest(version, protocol, image, overlay, plugin):
+    entries = {'version': version, 'transport': 'USB 320f:5055', 'led_count': 92,
+               'protocols': ['HID LampArray', protocol], 'via_macro_playback': False}
+    for key, path in [('base', PREVIOUS), ('image', image), ('overlay', overlay),
+                      ('plugin', plugin), ('artwork', ART)]:
         data = path.read_bytes()
         entries[key] = {'file': path.relative_to(ROOT.parent).as_posix(), 'bytes': len(data),
                         'sha256': hashlib.sha256(data).hexdigest()}

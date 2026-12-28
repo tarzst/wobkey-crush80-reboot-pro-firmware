@@ -70,7 +70,10 @@ APPROVED_FLASH_IMAGES = {
          'from_crcs': (0x94381247, 0x0F7EA785)},
     '02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e':
         {'name': 'NativeHeld v1.4.0 (USB LampArray, macro playback disabled)', 'crc': 0x0F7EA785,
-         'from_crcs': (0xAC97B4FA,)},
+         'from_crcs': (0xAC97B4FA, 0x29740187)},
+    '01a12c2b856abe08be0db95afb7e6b9f65f2e458fca0d260f259df418b62c622':
+        {'name': 'NativeHeld v1.4.1 (separate SignalRGB HID, macro playback disabled)', 'crc': 0x29740187,
+         'from_crcs': (0x0F7EA785,)},
 }
 
 def reject_unsafe_image(image):

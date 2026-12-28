@@ -2,9 +2,10 @@
 
 [Русский](PER-KEY-RGB.ru.md)
 
-For Windows 11 Dynamic Lighting, see [v1.4.0](DYNAMIC-LIGHTING.md).
-Stay on preview.1 if you need VIA macro playback. The plugin in the v1.4.0
-archive also works on preview.1, where **Keyboard / Windows** means onboard
+For Windows 11 Dynamic Lighting, see [v1.4.1](DYNAMIC-LIGHTING.md).
+Stay on preview.1 if you need VIA macro playback. Use `signalrgb/Crush80.js`
+for preview.1. The `c8usb` plugin requires v1.4.1. On preview.1,
+**Keyboard / Windows** means onboard
 effects only. The original preview.1 plugin labels this option **Keyboard**.
 
 This preview requires **both the firmware and the [SignalRGB plugin](../signalrgb/Crush80.js)**.
@@ -31,7 +32,7 @@ Dynamic Lighting are outside the scope of this preview.
 1. Export your VIA layout and macros and record RGB settings. Close VIA
    and exit SignalRGB from the system tray. Connect the keyboard by cable
    and select wired mode.
-2. Extract the **v1.4.0** ZIP. Use its `tools/crush80.py` for both
+2. Extract the **v1.4.1** ZIP. Use its `tools/crush80.py` for both
    installation and rollback. Install Python 3 and HIDAPI. On Windows
    you can use `py -3` in place of `python3`. If needed, set the environment
    variable `CRUSH80_HIDAPI_LIBRARY` to the full path to `hidapi.dll`.
@@ -54,7 +55,7 @@ Dynamic Lighting are outside the scope of this preview.
 
 4. Wait for confirmation of CRC `ac97b4fa`. If the device disconnects
    during reboot after OTA success, reconnect and check `info` before
-   considering another flash. **Upgrading to v1.4.0?** Return to
+   considering another flash. **Upgrading to v1.4.1 via v1.4.0?** Return to
    [step 3](DYNAMIC-LIGHTING.md#install) now. Otherwise restore settings in VIA and close VIA.
 5. Copy `signalrgb/Crush80.js` to **Documents → WhirlwindFX → Plugins**.
    Back up any previous copy outside the plugin folder. Start SignalRGB.
@@ -65,7 +66,7 @@ Dynamic Lighting are outside the scope of this preview.
 ## Roll back to v1.3.4
 
 Back up settings again and close both applications. Move `Crush80.js` out of
-the plugin folder. Confirm `ac97b4fa` with `info`. Use the **v1.4.0**
+the plugin folder. Confirm `ac97b4fa` with `info`. Use the **v1.4.1**
 flasher and the v1.3.4 image:
 
 ```sh

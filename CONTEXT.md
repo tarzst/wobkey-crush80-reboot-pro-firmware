@@ -582,3 +582,53 @@ path remains v1.3.4 → preview.1 → v1.4.0 and the reverse for rollback.
 VIA macro playback is unavailable on v1.4.0; preview.1 remains the option
 for users needing both SignalRGB and macro playback. No additional hardware
 tests or changes to the firmware were made for this release.
+
+### 2026-12-28 — VIA / SignalRGB conflict (offline candidate)
+
+On v1.4.0, usevia.app received `f4 80 4b ... 43 38 01 5a` on EP4 while
+waiting for GET_PROTOCOL_VERSION. Reproduced in rc2emu using the last
+fragment of a C8 frame. There is a second collision after a valid handshake:
+`gp+812 & 8` makes the USB main loop poll only `0x2000d968`, bypassing the
+C8 handler at `0x2000d664` and sending VIA fallback replies for RGB data.
+
+The candidate appends a vendor collection (FF38:0080, report 13) on USB
+interface 3 alongside the existing OEM and Windows collections. Six 64-byte
+EP5 OUT packets carry 46 RGB bytes each. Probes and complete frames get
+an 8-byte echo of the header on EP3. VIA stays on interface 1, EP6/EP4.
+The USB version request stays in the normal main loop; radio flags are
+unchanged. The candidate drops legacy C8 packets on EP6, including probes.
+Use `signalrgb/c8usb/Crush80.js` only with this candidate. The normal
+`signalrgb/Crush80.js` remains the plugin for v1.4.0 and preview.1.
+
+`src/c8usb.py` builds `build/c8usb/c8usb.bin`, CRC `29740187`, SHA-256
+`01a12c2b856abe08be0db95afb7e6b9f65f2e458fca0d260f259df418b62c622`.
+Allowlisted locally only from `0f7ea785`, with rollback to that image.
+Tests cover simultaneous OUT packets, separate replies, keymap and macro
+reads, keymap writes, Windows priority and a replay of plugin output.
+
+### 2026-12-28 — C8 USB hardware check
+
+The owner authorized the `29740187` image and plugin update. Two matching
+backups preceded the OTA. The keyboard reported OTA success, then USB/IP
+disconnected at restart. Two fresh attachments confirmed the new CRC.
+Restored the keymap, macro storage and lighting settings; two full reads
+matched the backup. Eight C8 v2 probes were sent with the reply still
+pending when issuing GET_PROTOCOL_VERSION. All eight VIA replies began
+`01 00 0b` and each separate C8 response echoed the expected serial.
+Windows reported ten healthy HID collections, including FF60:0061,
+FF38:0080 and 0059:0001. Installed the candidate plugin (CRC32 `e8c90c75`)
+after backing up the previous version. The probe check did not stream
+colors. SignalRGB loaded the new plugin and the owner confirmed that
+usevia.app opened the keyboard normally while SignalRGB was running.
+Concurrent layout writes during live effects have only been tested in
+the emulator.
+
+### 2026-12-28 — NativeHeld v1.4.1
+
+Packaged the tested `29740187` binary and matching C8 v2 plugin unchanged.
+`python3 src/c8usb.py --verify` reconstructs the image offline using the
+preview.1 base and the v1.4.1 ELF. The flasher accepts only v1.4.0/preview.2
+(`0f7ea785`) as the source and only that same image as the rollback target.
+The older C8 v1 plugin stays in the archive for those earlier images.
+All 53 local tests passed with GCC and QuickJS; both OTA dry runs produced
+2,595 reports of 64 bytes each. No additional device writes.

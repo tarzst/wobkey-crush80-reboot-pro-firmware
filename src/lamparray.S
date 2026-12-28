@@ -32,8 +32,10 @@
     .section .cancel,"ax"
     j check_effect
 
+#ifndef C8_USB
     .section .stream,"ax"
     j check_owner
+#endif
 
     .section .reports,"ax"
 interface:
@@ -116,6 +118,7 @@ check_static:
     j 0x2001c800
 static:
     j 0x2000a558
+#ifndef C8_USB
 check_owner:
     lbu a5, token(gp)
     addi a5, a5, -windows
@@ -124,6 +127,7 @@ check_owner:
     j 0x2001c856
 ignore:
     j 0x2001c91c
+#endif
 
     /* Validate all IDs before staging any pixel. t0 = header, t1 = RGB,
      * a1 = first ID pointer, a2 = count, a3 = flags, a4 = range index

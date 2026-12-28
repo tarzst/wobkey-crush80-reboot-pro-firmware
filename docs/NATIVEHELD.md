@@ -1,7 +1,8 @@
-# NativeHeld — 2026-12-28 (`v1.4.0`)
+# NativeHeld — 2026-12-28 (`v1.4.1`)
 
 For [Windows Dynamic Lighting and SignalRGB](DYNAMIC-LIGHTING.md), use
-v1.4.0 (`0f7ea785`, identical to preview.2). It builds on the v1.3.4
+v1.4.1 (`29740187`) with `signalrgb/c8usb/Crush80.js`. SignalRGB and VIA
+now use separate HID collections. The firmware builds on the v1.3.4
 runtime below through [preview.1](PER-KEY-RGB.md). The LampArray overlay
 replaces VIA macro playback; storage and editing remain available.
 
