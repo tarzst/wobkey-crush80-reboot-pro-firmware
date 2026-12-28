@@ -5,10 +5,12 @@
 Воспроизводимые патчи для **WOBKEY Crush 80 Reboot Pro RGB** на основе
 официальной прошивки WOBLAB от 2026-06-18, USB-версия **0108**.
 
-**[SignalRGB по USB: v1.4.0-preview.1](docs/PER-KEY-RGB.ru.md)** добавляет
-управление цветом отдельных клавиш и переключение между SignalRGB и эффектами
-клавиатуры. Для установки с v1.3.4 и отката используйте инструкцию по ссылке.
-**OTA сбрасывает настройки.** Ниже описана стабильная версия.
+**[Динамическое освещение Windows + SignalRGB · v1.4.0-preview.2](docs/DYNAMIC-LIGHTING.ru.md)** —
+управление подсветкой по USB из параметров Windows 11. Плагин SignalRGB
+необязателен. Установка только с [preview.1](docs/PER-KEY-RGB.ru.md).
+**В preview.2 отключено воспроизведение макросов VIA. Каждая OTA сбрасывает настройки.**
+Установка, выбор источника подсветки и откат описаны в инструкции по ссылке.
+Ниже описана стабильная версия.
 
 [**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
 исправляет гонку, из-за которой при одновременных нажатиях клавиатура могла
@@ -143,6 +145,7 @@ python3 tools/crush80.py dry-run \
 
 | Образ | SHA-256 | OTA CRC |
 |---|---|---|
+| [LampArray v1.4.0-preview.2](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.2.bin) | `02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e` | `0f7ea785` |
 | [SignalRGB v1.4.0-preview.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin) | `f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea` | `ac97b4fa` |
 | [NativeHeld v1.3.4 (2026-12-28)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin) | `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf` | `94381247` |
 | [NativeHeld v1.3.3 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin) | `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f` | `2e715951` |

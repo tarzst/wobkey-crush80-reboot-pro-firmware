@@ -67,7 +67,10 @@ APPROVED_FLASH_IMAGES = {
          'from_crcs': (0xCA2D85DC, 0xFE1AA4C2, 0x350AD5C5, 0x239D8875, 0x13DADB12, 0x2F4F4974, 0x0B43DE9A, 0xD852D17A, 0x2E715951, 0x94381247, 0xAC97B4FA)},
     'f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea':
         {'name': 'NativeHeld v1.4.0-preview.1 (SignalRGB USB)', 'crc': 0xAC97B4FA,
-         'from_crcs': (0x94381247,)},
+         'from_crcs': (0x94381247, 0x0F7EA785)},
+    '02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e':
+        {'name': 'NativeHeld v1.4.0-preview.2 (USB LampArray, macro playback disabled)', 'crc': 0x0F7EA785,
+         'from_crcs': (0xAC97B4FA,)},
 }
 
 def reject_unsafe_image(image):

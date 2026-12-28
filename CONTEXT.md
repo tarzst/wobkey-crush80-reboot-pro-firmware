@@ -482,3 +482,93 @@ Only the exact v1.3.4 ↔ preview pair was added to the flasher. Each dry run
 generated 2595 reports. The downgrade has not been performed on hardware.
 All 33 tests passed with GCC and QuickJS. A separate run of 13 NativeHeld
 behavior tests against the preview also passed.
+
+## 2026-12-28 — Windows Dynamic Lighting, emulator experiment
+
+`feat/windows-dynamic-lighting` starts at `v1.4.0-preview.1`. The initial
+experiment built in a temporary directory, returned bytes to rc2emu, and
+deliberately left the old CRC invalid. The first hardware candidate below
+changes the interface assignment and produces a pinned OTA image.
+
+Separate LTO size probes of the NativeHeld payload measured 8422 bytes
+as shipped, 8212 without text, 8066 without text and delay parsing, and
+6892 without playback. These are code size estimates; the 8066-byte
+variant exceeds one fixed region and would require relocation. Shortening
+the 512-byte VIA macro bank would mainly save data space. In the emulator
+only, `cm_step`, the playback portion of `cdb_macro_poll` and `macro_emit`
+provide 1364 bytes; the new code occupies 1044 of those bytes. The poll
+still handles pending tap/hold decisions, IRQ restoration and watchdog.
+Macro playback is disabled. The VIA storage paths remain; the inactive
+engine/cache holds temporary EP0 data. A VIA upload invalidates an
+incomplete transfer. A 512-byte VIA upload and readback during lighting
+updates matched with the flash read/program routines stubbed in rc2emu.
+
+`src/lamparray.S` and `src/lamparray.py` compact the sparse OEM 0x5cxx
+dispatch table and extend the interface 2 report descriptor from 193 to
+497 bytes. Feature IDs 7–12 implement HID Lighting and Illumination
+(USB HUTRR84). The 92 key LEDs use estimated positions. USB LampArray
+control takes precedence over C8 until autonomous mode or disconnect.
+Staged RGBI changes become visible on UpdateComplete. The existing
+status indicator path remains. Physical LED positions, host acceptance,
+USB transfer timing, Windows suspend/resume and the behavior of the
+Windows HID/OTA interfaces require further validation.
+
+41 tests passed including eight EP0/overlay tests; a separate run of
+16 existing behavior tests against the experiment also passed. The
+cold-start chord test now reaches a main-loop boundary before checking
+MIE; the simulated time slice could end inside the guarded poll at
+0x20013e4a. Two builds matched. The preview.1 verifier still reports
+`ac97b4fa`.
+
+## 2026-12-28 — LampArray hardware candidate, awaiting authorization
+
+`python3 -B src/lamparray.py` with RISC-V GCC builds
+`build/lamparray/Crush80-RGB-0108-NativeHeld-LampArray-20261228.bin`
+(124436 bytes, CRC `0f7ea785`, SHA-256
+`02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e`).
+Two builds matched including `lamparray.elf`. The local flasher allows
+only the exact preview.1 ↔ candidate transition. Both directions require
+working USB/OTA and reset settings. No device access or installation yet.
+
+The new LampArray collection is now on interface 3 to keep the entire
+interface 2 report descriptor (OTA, keyboard, system, consumer and mouse)
+identical to preview.1. Interface 3 retains its original 37-byte report
+descriptor prefix and gains 304 bytes. The HID descriptor length is updated
+at RAM configuration offsets 107–108. Lighting uses EP0 Feature reports
+only, with no writes to the vendor interrupt OUT endpoint. The emulator
+checks the original OTA feature response, interrupt OUT isolation, exact
+and padded feature requests, and transport gates. No Windows host or USB
+timing validation yet. Switching off autonomous mode gives Windows priority
+over SignalRGB; reselect software lighting in the plugin after releasing
+Windows control. VIA macro storage remains available; playback is disabled.
+
+### 2026-12-28 — LampArray USB installation and Windows discovery
+
+With owner approval, backed up preview.1 (`ac97b4fa`) and installed
+`0f7ea785` once. OTA acknowledged success. USB/IP disconnected at reboot;
+two fresh connections verified the candidate CRC. The first post-OTA map
+matched the factory map. Restored the owner's VIA map, macro data and RGB
+settings, and verified two matching reads. Returned the board to Windows.
+All nine HID collections reported OK, including `MI_03&Col02` with
+`HID_DEVICE_UP:0059_U:0001`. Windows `LampArray.GetDeviceSelector()` and
+`DeviceInformation.FindAllAsync` found one enabled array, `Crush 80`.
+The owner then confirmed that Windows Dynamic Lighting controls the physical
+keyboard over USB. Windows Settings showed `Crush 80` with Dynamic Lighting
+enabled and Rainbow selected. The owner reported no issues in follow-up
+use. Settings also showed Solid Color and a background priority list with
+Windows above SignalRGB. In a follow-up test with the plugin set to
+`Keyboard` (direct C8 streaming off), the Windows effect remained active
+even with SignalRGB prioritized. No SignalRGB effect via LampArray was
+observed in this setup. Keep the direct plugin for SignalRGB. Individual
+LED positions and timing remain unverified.
+
+### 2026-12-28 — v1.4.0-preview.2 packaging
+
+The preview.2 image is byte-identical to the tested `0f7ea785` candidate.
+`src/lamparray.py --verify` reconstructs both previews without GCC. The
+preview.1 firmware is unchanged; its manifest in this tree references the
+shared, updated C8 plugin. `Keyboard / Windows` stops direct streaming and
+the previous `Keyboard` setting is still accepted. The plugin declares the
+keyboard category and links to original 1024×1024 PNG artwork at the tag.
+The controller table, macro playback limitation, upgrade and rollback are
+documented in `docs/DYNAMIC-LIGHTING.md` and `docs/DYNAMIC-LIGHTING.ru.md`.

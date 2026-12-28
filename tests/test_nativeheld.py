@@ -136,6 +136,8 @@ class NativeHeldTests(unittest.TestCase):
         keymap[1][2] = 0x0001
         live = Live(self.image, keymap=keymap)
         live.run(300)
+        # A fixed instruction budget can expire inside the guarded poll.
+        live.finish_iteration()
         self.assertEqual(live.m.gp(929), 8)
         self.assertEqual(live.m.cpu.csr[0x300] & 8, 8)
         live.take()

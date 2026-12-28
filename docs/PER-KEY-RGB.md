@@ -2,6 +2,11 @@
 
 [Русский](PER-KEY-RGB.ru.md)
 
+For Windows 11 Dynamic Lighting, see [preview.2](DYNAMIC-LIGHTING.md).
+Stay on preview.1 if you need VIA macro playback. The plugin in the preview.2
+archive also works on preview.1, where **Keyboard / Windows** means onboard
+effects only. The original preview.1 plugin labels this option **Keyboard**.
+
 This preview requires **both the firmware and the [SignalRGB plugin](../signalrgb/Crush80.js)**.
 The owner tested presets, desktop capture and switching between software
 and onboard effects on one keyboard with SignalRGB 2.5.86 on Windows.

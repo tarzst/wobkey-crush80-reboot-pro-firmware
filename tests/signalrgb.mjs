@@ -11,8 +11,13 @@ for (const field of Object.keys(endpoint)) {
     check(!plugin.Validate({...endpoint, [field]: 0}), "unexpected " + field);
 }
 check(plugin.VendorId() === 0x320f && plugin.ProductId() === 0x5055, "USB IDs");
+check(plugin.Type() === "hid" && plugin.DeviceType() === "keyboard", "keyboard category and HID transport");
+check(plugin.ImageUrl().startsWith("https://raw.githubusercontent.com/") &&
+    plugin.ImageUrl().endsWith("/v1.4.0-preview.2/signalrgb/Crush80.png"), "versioned keyboard art");
+check(plugin.DeviceMessage().length === 2, "device message and tooltip");
 const [control, performance] = plugin.ControllableParameters();
 check(control.property === "LightingMode" && control.default === "SignalRGB", "lighting control");
+check(control.values.join() === "SignalRGB,Keyboard / Windows", "control labels");
 check(performance.property === "PerformanceMode" && performance.label === "Performance Mode"
     && performance.default === "Turbo" && performance.values.join() === "Normal,Turbo", "performance control");
 const names = plugin.LedNames();
@@ -59,12 +64,16 @@ globalThis.device = {
 globalThis.LightingMode = "Keyboard";
 plugin.Initialize();
 plugin.Render();
-check(writes.length === 0, "hardware mode on startup: no HID traffic");
+check(writes.length === 0, "legacy Keyboard setting: no HID traffic");
+globalThis.LightingMode = "Keyboard / Windows";
+plugin.Initialize();
+plugin.Render();
+check(writes.length === 0, "Windows mode on startup: no HID traffic");
 mode = "prefixed";
 globalThis.LightingMode = "SignalRGB";
 plugin.Render();
 check(writes.length === 13 && writes[0][2] === 0xfe, "probe and stream on entry");
-globalThis.LightingMode = "Keyboard";
+globalThis.LightingMode = "Keyboard / Windows";
 plugin.Render();
 plugin.Render();
 plugin.Shutdown();
@@ -88,7 +97,7 @@ function writePerformanceFrames() {
     }
     check(targets.join() === "60,33,60", "obsolete settings fall back to Turbo");
     check(writes.length === 1 + 12 * modes.length && writes[0][2] === 0xfe, "no extra HID commands");
-    globalThis.LightingMode = "Keyboard";
+    globalThis.LightingMode = "Keyboard / Windows";
     plugin.Render();
     check(targets.join() === "60,33,60,33" && writes[writes.length - 1][2] === 0xff, "restore timing on release");
     targets.length = 0;

@@ -5,10 +5,12 @@
 Reproducible patches for the **WOBKEY Crush 80 Reboot Pro RGB**, based on
 official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 
-**[SignalRGB USB preview v1.4.0-preview.1](docs/PER-KEY-RGB.md)** adds per-key
-lighting and a switch between SignalRGB and onboard Fn effects. Start from
-v1.3.4 and use the preview guide for both installation and rollback.
-**OTA resets settings.** The instructions below cover the stable release.
+**[Windows Dynamic Lighting + SignalRGB · v1.4.0-preview.2](docs/DYNAMIC-LIGHTING.md)**
+lets Windows 11 control the keyboard directly over USB. The SignalRGB plugin
+is optional. Upgrade from [preview.1](docs/PER-KEY-RGB.md) only.
+**Preview.2 disables VIA macro playback. Every OTA resets settings.**
+See the preview guide for installation, lighting controls and rollback.
+The instructions below cover the stable release.
 
 [**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
 fixes a race that could lose a key release during overlapping presses on
@@ -138,6 +140,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 | Image | SHA-256 | OTA CRC |
 |---|---|---|
+| [LampArray v1.4.0-preview.2](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.2.bin) | `02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e` | `0f7ea785` |
 | [SignalRGB v1.4.0-preview.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin) | `f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea` | `ac97b4fa` |
 | [NativeHeld v1.3.4 (2026-12-28)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin) | `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf` | `94381247` |
 | [NativeHeld v1.3.3 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin) | `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f` | `2e715951` |

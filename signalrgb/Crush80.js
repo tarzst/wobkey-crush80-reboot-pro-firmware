@@ -1,17 +1,25 @@
-// Wired Crush 80 Reboot Pro, NativeHeld v1.4.0-preview.1, C8 protocol v1.
+// Wired Crush 80 Reboot Pro, NativeHeld v1.4.0-preview.1 and preview.2, C8 v1.
 export function Name() { return "WOBKEY Crush 80 Reboot Pro RGB"; }
 export function Publisher() { return "tarzst"; }
 export function VendorId() { return 0x320f; }
 export function ProductId() { return 0x5055; }
 export function Type() { return "hid"; }
+export function DeviceType() { return "keyboard"; }
+export function ImageUrl() {
+    return "https://raw.githubusercontent.com/tarzst/wobkey-crush80-reboot-pro-firmware/v1.4.0-preview.2/signalrgb/Crush80.png";
+}
 export function Size() { return [37, 11]; }
 export function DeviceMessage() {
-    return "Select Keyboard for onboard Fn effects. Close SignalRGB before using VIA.";
+    return [
+        "Choose Keyboard / Windows for Fn effects or Dynamic Lighting.",
+        "For direct SignalRGB control, turn off Dynamic Lighting for Crush 80. Exit SignalRGB before using VIA."
+    ];
 }
 export function ControllableParameters() {
     return [{
         property: "LightingMode", label: "Lighting Control", type: "combobox",
-        values: ["SignalRGB", "Keyboard"], default: "SignalRGB"
+        description: "Keyboard / Windows stops streaming. Windows takes priority over Fn effects while Dynamic Lighting is active.",
+        values: ["SignalRGB", "Keyboard / Windows"], default: "SignalRGB"
     }, {
         property: "PerformanceMode", label: "Performance Mode", type: "combobox",
         description: "Turbo requests 60 FPS. Choose Normal for a lower USB update rate.",
@@ -79,7 +87,8 @@ function send(report, reply) {
 function selectControl() {
     // SignalRGB exposes user controls as globals. Only negotiate on entry,
     // never on every Render after a failed probe or three missed replies.
-    const wanted = typeof LightingMode === "undefined" || LightingMode !== "Keyboard";
+    // Both the old "Keyboard" and the new "Keyboard / Windows" stay silent.
+    const wanted = typeof LightingMode === "undefined" || LightingMode === "SignalRGB";
     if (wanted === software) return;
     software = wanted;
     if (!wanted) {
@@ -90,7 +99,7 @@ function selectControl() {
     sequence = 0;
     device.clearReadBuffer();
     enabled = send(packet(0xfe), true);
-    if (!enabled) device.log("Crush 80: no RGB v1 reply. Check the firmware and close VIA.");
+    if (!enabled) device.log("Crush 80: no C8 reply. Disable Dynamic Lighting for this keyboard, close VIA and check the firmware. Switch to Keyboard / Windows and back to retry.");
 }
 
 function updatePerformance() {
@@ -137,7 +146,7 @@ export function Render() {
         failures = 0;
     } else if (++failures >= 3) {
         release();
-        device.log("Crush 80: lost frame acknowledgments. Switch Lighting Control to Keyboard and back.");
+        device.log("Crush 80: lost frame acknowledgments. Check Dynamic Lighting and switch to Keyboard / Windows and back.");
     } else {
         device.clearReadBuffer();
     }

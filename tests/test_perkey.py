@@ -10,6 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'src'))
 from build_perkey import BASE, DIGEST, IMAGE, OUTPUT_SHA256, OVERLAY, PALETTE, SLOTS, assemble, build, verify
+from lamparray import OUTPUT_SHA256 as LAMPARRAY
 from rc2emu.coldstart import Live
 from rc2emu.keyboard import USB_ENDPOINT_WRITE
 from rc2emu.machine import GP, Machine
@@ -94,9 +95,10 @@ class PerKeyTests(unittest.TestCase):
             self.assertEqual(tool.reject_unsafe_image(data), digest)
             tool.validate_flash_transition(digest, source)
             self.assertEqual(len(list(tool.packets(data))), 2595)
-        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'], (0x94381247,))
+        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'],
+                         (0x94381247, 0x0f7ea785))
         for digest in tool.APPROVED_FLASH_IMAGES:
-            if digest != DIGEST:
+            if digest not in (DIGEST, LAMPARRAY):
                 with self.assertRaises(RuntimeError):
                     tool.validate_flash_transition(digest, 0xac97b4fa)
         with self.assertRaises(RuntimeError):
