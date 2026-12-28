@@ -15,7 +15,7 @@ from build_nativeheld import OUTPUT_SHA256, assemble, compile_payload, load_plan
 from nativeheld.elf_layout import audit_gp, sections, symbols
 from nativeheld.trns import patch as trns_patch
 from rc2emu.coldstart import Live
-from rc2emu.keyboard import GP, SELECT_SENDER, Keyboard
+from rc2emu.keyboard import DISPATCH, GP, SELECT_SENDER, USB_ENDPOINT_WRITE, Keyboard
 from test_firmware import load_tool
 
 LOCAL_RISCV_CC = ROOT.parent / 'crush80-fix/via-research-20261010/toolchain/root/usr/bin/riscv64-unknown-elf-gcc'
@@ -26,8 +26,8 @@ class NativeHeldTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.rc2 = (ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin').read_bytes()
-        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin').read_bytes()
-        cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261218.elf').read_bytes()
+        cls.image = (ROOT / 'firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin').read_bytes()
+        cls.elf = (ROOT / 'firmware/nativeheld/NativeHeld-20261228.elf').read_bytes()
         cls.plan = load_plan()
 
     def test_preview_still_reconstructs_from_archived_payload(self):
@@ -95,14 +95,14 @@ class NativeHeldTests(unittest.TestCase):
         tool = load_tool()
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
         for crc in (0xca2d85dc, 0xfe1aa4c2, 0x350ad5c5, 0x239d8875, 0x13dadb12,
-                    0x2f4f4974, 0x0b43de9a, 0xd852d17a, 0x2e715951):
+                    0x2f4f4974, 0x0b43de9a, 0xd852d17a, 0x2e715951, 0x94381247):
             tool.validate_flash_transition(OUTPUT_SHA256, crc)
         with self.assertRaises(RuntimeError):
             tool.validate_flash_transition(OUTPUT_SHA256, 0x12345678)
         for old in ('b1dcb56d42c0a2fad1006d572392630a5d4c15f92b63f1701784f732426886da',
                     '7663f2fc7357ce3f4ae7f1331577c8e0f2a1bd0f7b1c038a89a6efab31ce7d88',
-                    '47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90'):
-            tool.validate_flash_transition(old, 0x2e715951)
+                    '4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f'):
+            tool.validate_flash_transition(old, 0x94381247)
         altered = bytearray(self.image)
         altered[0x1000] ^= 1
         altered[-4:] = struct.pack('<I', ~zlib.crc32(altered[:-4]) & 0xffffffff)
@@ -367,6 +367,172 @@ class NativeHeldTests(unittest.TestCase):
         self.assertEqual(m.call(0x2000E75C, 0x83000, config, 64), 64)
         self.assertEqual(m.bus.peek(config, 64), expected)
 
+    def report_keyboard(self, mode):
+        layout = [[0] * 128 for _ in range(4)]
+        layout[0][49:51] = [4, 5]  # A, B
+        kb = Keyboard(layout, image=self.image, debounced=True, fast_delay=True)
+        m = kb.machine
+        m.set_gp(339, mode)
+        m.cpu.csr[0x300] = 8
+        if mode in (0, 1):
+            # Run the selector, connected sender and real queue copy. Skip
+            # radio service outside that path, returning via the OEM epilogue.
+            m.set_gp(466 if mode == 0 else 497, 2)
+            if mode == 0:
+                m.stub(0x6c68, lambda m: 0)
+
+            def finish(c):
+                c.pc = 0x20010f14 if mode == 0 else 0x200126d8
+
+            for pc in ((0x20010db0, 0x20010d40) if mode == 0 else (0x200127ec,)):
+                m.cpu.hooks[pc] = finish
+            return kb
+        # Exercise the actual byte-copy loop, not Keyboard's atomic capture.
+        del m.cpu.hooks[USB_ENDPOINT_WRITE]
+        m.set_gp(757, 1)
+        m.device.values[0x8010080b] = 1
+        return kb
+
+    @staticmethod
+    def fifo(m, endpoint):
+        return bytes(v for rw, _, addr, _, v in m.device.log
+                     if rw == 'w' and addr == 0x80100818 + endpoint)
+
+    def press_b_with_pending_release(self, kb, request):
+        m = kb.machine
+        delivered = pending = False
+
+        def trace(c, pc, op):
+            nonlocal delivered, pending
+            # The timer IRQ can only run when MIE is set.
+            pending = pending or request(c, pc)
+            if not pending or not c.csr[0x300] & 8:
+                return
+            c.trace = None
+            saved = (c.x[:], c.pc, dict(c.csr), c.steps, c.min_sp)
+            c.csr[0x300] &= ~8
+            m.set_gp(4904 + 1, 0)  # release A, column 1
+            m.call(DISPATCH, 1)
+            c.x[:], c.pc, c.csr, c.steps, c.min_sp = saved
+            delivered = True
+
+        m.cpu.trace = trace
+        kb.key(50, True)
+        self.assertTrue(delivered)
+        self.assertEqual(m.bus.peek(GP + 848, 8), bytes.fromhex('0000000500000000'))
+
+    def test_radio_release_during_enqueue(self):
+        for mode in (0, 1):
+            with self.subTest(mode=mode):
+                kb = self.report_keyboard(mode)
+                m = kb.machine
+                kb.key(49, True)
+                # After memcpy, just before the producer index advances.
+                self.press_b_with_pending_release(kb, lambda c, pc: pc == 0x2000c7e4)
+                kb.idle(2)
+                self.assertEqual(m.gp(4612), 3)
+                self.assertEqual([m.bus.peek(GP + 4324 + 18*i, 10).hex() for i in range(3)],
+                                 ['24080000040000000000', '24080000040500000000',
+                                  '24080000000500000000'])
+                self.assertEqual(m.gp(804) & 2, 0)
+
+    def test_radio_full_queue_retry_and_index_wrap(self):
+        for mode in (0, 1):
+            for status in (0x1880, 0x1888):
+                with self.subTest(mode=mode, status=status):
+                    kb = self.report_keyboard(mode)
+                    m = kb.machine
+                    m.cpu.csr[0x300] = status
+                    m.set_gp(4612, 255)
+                    m.set_gp(4613, 239)  # all 16 slots occupied
+                    flags = 0x5a193021
+                    m.set_gp(804, flags | 0x401e, 4)
+                    reports = [(36, 848, 8), (39, 4841, 15), (37, 793, 2),
+                               (38, 913, 2), (35, 861, 7)]
+                    packets = []
+                    for kind, offset, size in reports:
+                        data = bytes(range(kind, kind + size))
+                        m.bus.poke(GP + offset, data)
+                        packets.append(bytes([kind, size]) + data)
+
+                    def trace(c, pc, op):
+                        if pc == 0x2000c794:
+                            self.assertEqual(c.csr[0x300], status & ~8)
+                        if pc == 0x20009240:
+                            self.assertEqual(c.csr[0x300], status)
+
+                    m.cpu.trace = trace
+                    queue = m.bus.peek(GP + 4324, 290)
+                    kb.idle()
+                    self.assertEqual(m.bus.peek(GP + 4324, 290), queue)
+                    self.assertEqual(m.gp(804, 4), flags | 0x401e)
+                    self.assertEqual(m.bus.peek(GP + 861, 7), packets[-1][2:])
+                    self.assertEqual(m.cpu.csr[0x300], status)
+                    m.set_gp(4613, 255)
+                    kb.idle()
+                    self.assertEqual(m.gp(4612), 4)
+                    for i, packet in enumerate(packets):
+                        slot = GP + 4324 + 18 * ((15 + i) % 16)
+                        self.assertEqual(m.bus.peek(slot, len(packet)), packet)
+                    self.assertEqual(m.gp(804, 4), flags)
+                    self.assertEqual(m.bus.peek(GP + 861, 7), bytes([35]) + bytes(6))
+                    self.assertEqual(m.cpu.csr[0x300], status)
+
+    def test_usb_release_during_fifo_copy(self):
+        for after in range(1, 9):
+            with self.subTest(after=after):
+                kb = self.report_keyboard(2)
+                m = kb.machine
+                kb.key(49, True)
+                m.device.values[0x80100821] = 0  # host consumed A
+                self.press_b_with_pending_release(
+                    kb, lambda c, pc: pc == 0x2000cc98 and c.x[14] == after)
+                m.device.values[0x80100821] = 0
+                kb.idle(2)
+                self.assertEqual(self.fifo(m, 1), bytes.fromhex(
+                    '0000040000000000 0000040500000000 0000000500000000'))
+                self.assertEqual(m.gp(804) & 2, 0)
+
+    def test_usb_ack_and_retry_preserve_interrupt_state(self):
+        # mask, buffer, report ID (None for unnumbered 6KRO), length
+        for mask, offset, report, size in [(2, 848, None, 8), (4, 4840, 1, 16),
+                                           (8, 792, 3, 3), (16, 912, 2, 3),
+                                           (0x4000, 860, 6, 8)]:
+            for status in (0x1880, 0x1888):
+                with self.subTest(mask=mask, status=status):
+                    kb = self.report_keyboard(2)
+                    m = kb.machine
+                    m.cpu.csr[0x300] = status
+                    ep = 1 if report is None else 2
+                    data = bytes([report or 0]) + bytes(range(1, size))
+                    m.bus.poke(GP + offset, data)
+                    other = 0x5a193021
+                    m.set_gp(804, other | mask, 4)
+
+                    def check_guard(c, pc, op):
+                        if pc == USB_ENDPOINT_WRITE or pc == 0x2000cc94:
+                            self.assertEqual(c.csr[0x300] & 8, 0)
+
+                    def watch(addr, width, value, pc):
+                        if addr == GP + 804:
+                            self.assertEqual(m.cpu.csr[0x300] & 8, 0)
+
+                    m.cpu.trace = check_guard
+                    m.bus.watch = watch
+                    m.device.values[0x80100820 + ep] = 1  # endpoint busy
+                    kb.idle()
+                    self.assertEqual(self.fifo(m, ep), b'')
+                    self.assertEqual(m.gp(804, 4), other | mask)
+                    self.assertEqual(m.bus.peek(GP + offset, size), data)
+                    self.assertEqual(m.cpu.csr[0x300], status)
+                    m.device.values[0x80100820 + ep] = 0
+                    kb.idle()
+                    self.assertEqual(self.fifo(m, ep), data)
+                    self.assertEqual(m.gp(804, 4), other)
+                    self.assertEqual(m.cpu.csr[0x300], status)
+                    expected = data[:2] + bytes(6) if report == 6 else data
+                    self.assertEqual(m.bus.peek(GP + offset, size), expected)
+
     def test_usb_rgb_frames_match_manual_selection_after_phase_clear(self):
         for effect in (11, 15):  # FLOWERS_OPEN, RAIN
             with self.subTest(effect=effect):
@@ -455,6 +621,7 @@ class NativeHeldTests(unittest.TestCase):
         keymap[3][2] = 0x0007  # KC_D on layer 3
         live = Live(self.image, keymap=keymap)
         live.run(300)
+        live.finish_iteration()
         self.assertEqual(live.m.gp(929), 8)
         self.assertEqual(live.m.device.values.get(0x8014014C), 0x0B700000)
         self.assertEqual(live.m.device.values.get(0x80140142), 0x80)
@@ -505,6 +672,7 @@ class NativeHeldTests(unittest.TestCase):
         self.assertIn('0000040000000000', reports)
         self.assertEqual(reports[-1], '0000000000000000')
         live.run(210)
+        live.finish_iteration()
         live.take()
         # 3a. LT quick tap -> emits KC_SPC (0x2C) then release
         live.event(3, True)
@@ -550,9 +718,10 @@ class NativeHeldTests(unittest.TestCase):
         live.take()
         # 7. MT hold timeout (>200ms without other keys) promotes to pure modifier
         live.event(1, True)
-        live.m.cpu.total += (16000 * 210) // 4 + 1
-        live.m.call(0x20013DF8)
-        live.m.call(0x20012B30)
+        # Resume the actual poll loop. A time slice can stop inside a guarded
+        # poll, where calling the poll recursively skips the timeout check.
+        live.run(210)
+        live.finish_iteration()
         self.assertEqual(live.take(1)[-1], '0200000000000000')
         live.event(1, False)
         self.assertEqual(live.take(1)[-1], '0000000000000000')

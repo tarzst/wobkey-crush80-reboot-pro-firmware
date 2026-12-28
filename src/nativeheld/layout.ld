@@ -81,6 +81,60 @@ SECTIONS {
   . = 0x2001c2f0;
   .text.cdb_queue_rgb_save ALIGN(2) : { *(.text.cdb_queue_rgb_save) }
   ASSERT(. <= 0x2001c30c, "replacement region 17 overflow")
+  . = 0x2001b66c;
+  .text.cdb_usb_consumer ALIGN(2) : { *(.text.cdb_usb_consumer) }
+  ASSERT(. <= 0x2001b684, "replacement region 18 overflow")
+  . = 0x2001b694;
+  .text.cdb_usb_system ALIGN(2) : { *(.text.cdb_usb_system) }
+  ASSERT(. <= 0x2001b6a8, "replacement region 19 overflow")
+  . = 0x2001b6bc;
+  .text.cdb_usb_mouse ALIGN(2) : { *(.text.cdb_usb_mouse) }
+  ASSERT(. <= 0x2001b6e0, "replacement region 20 overflow")
+  . = 0x2001b6f0;
+  .text.cdb_usb_nkro ALIGN(2) : { *(.text.cdb_usb_nkro) }
+  ASSERT(. <= 0x2001b708, "replacement region 21 overflow")
+  . = 0x2001b710;
+  .text.cdb_usb_basic ALIGN(2) : { *(.text.cdb_usb_basic) }
+  ASSERT(. <= 0x2001b728, "replacement region 22 overflow")
+  . = 0x2001b760;
+  .text.cdb_usb_write ALIGN(2) : { *(.text.cdb_usb_write) }
+  ASSERT(. <= 0x2001b77e, "replacement region 23 overflow")
+  . = 0x20011038;
+  .text.cdb_ble_consumer ALIGN(2) : { *(.text.cdb_ble_consumer) }
+  ASSERT(. <= 0x20011040, "replacement region 24 overflow")
+  . = 0x20011058;
+  .text.cdb_ble_system ALIGN(2) : { *(.text.cdb_ble_system) }
+  ASSERT(. <= 0x20011064, "replacement region 25 overflow")
+  . = 0x20011080;
+  .text.cdb_ble_nkro ALIGN(2) : { *(.text.cdb_ble_nkro) }
+  ASSERT(. <= 0x20011088, "replacement region 26 overflow")
+  . = 0x200110a0;
+  .text.cdb_ble_basic ALIGN(2) : { *(.text.cdb_ble_basic) }
+  ASSERT(. <= 0x200110a8, "replacement region 27 overflow")
+  . = 0x20011190;
+  .text.cdb_ble_mouse ALIGN(2) : { *(.text.cdb_ble_mouse) }
+  ASSERT(. <= 0x2001119c, "replacement region 28 overflow")
+  . = 0x20011450;
+  .text.cdb_radio_write ALIGN(2) : { *(.text.cdb_radio_write) }
+  ASSERT(. <= 0x2001148c, "replacement region 29 overflow")
+  . = 0x200128e0;
+  .text.cdb_rf_mouse ALIGN(2) : { *(.text.cdb_rf_mouse) }
+  ASSERT(. <= 0x200128ec, "replacement region 30 overflow")
+  . = 0x20012918;
+  .text.cdb_rf_system ALIGN(2) : { *(.text.cdb_rf_system) }
+  ASSERT(. <= 0x20012924, "replacement region 31 overflow")
+  . = 0x2001297c;
+  .text.cdb_rf_basic ALIGN(2) : { *(.text.cdb_rf_basic) }
+  ASSERT(. <= 0x20012984, "replacement region 32 overflow")
+  . = 0x200129a0;
+  .text.cdb_rf_consumer ALIGN(2) : { *(.text.cdb_rf_consumer) }
+  ASSERT(. <= 0x200129a8, "replacement region 33 overflow")
+  . = 0x200129c0;
+  .text.cdb_rf_nkro ALIGN(2) : { *(.text.cdb_rf_nkro) }
+  ASSERT(. <= 0x200129c8, "replacement region 34 overflow")
+  . = 0x20012a08;
+  .text.cdb_radio_ack ALIGN(2) : { *(.text.cdb_radio_ack) }
+  ASSERT(. <= 0x20012a44, "replacement region 35 overflow")
   ASSERT(cdb_physical_handled - cdb_physical_stock == 22, "physical continuations changed")
   .forbidden 0 : { *(.data .data.* .sdata .sdata.* .bss .bss.* .sbss .sbss.* COMMON)
     *(.got .got.* .iplt .rela.*) }

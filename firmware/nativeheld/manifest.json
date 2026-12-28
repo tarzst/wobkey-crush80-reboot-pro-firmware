@@ -1,15 +1,15 @@
 {
-  "release": "NativeHeld v1.3.3 (2026-12-18)",
-  "status": "Experimental. Bluetooth re-pairing verified on one Reboot Pro RGB. 2.4 GHz pairing checked in emulation only. See docs/NATIVEHELD.md.",
+  "release": "NativeHeld v1.3.4 (2026-12-28)",
+  "status": "Experimental. Wireless simultaneous key presses checked on one Reboot Pro RGB. Interrupt timing modeled offline. See docs/NATIVEHELD.md.",
   "image": {
-    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin",
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin",
     "size": 124436,
-    "sha256": "4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f",
-    "ota_crc": "2e715951"
+    "sha256": "21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf",
+    "ota_crc": "94381247"
   },
   "base_sha256": "31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b",
-  "allocated_bytes": 8102,
-  "capacity_bytes": 8132,
+  "allocated_bytes": 8422,
+  "capacity_bytes": 8506,
   "hooks": [
     {
       "offset": 78440,
@@ -175,25 +175,25 @@
     ]
   ],
   "payload": {
-    "file": "firmware/nativeheld/NativeHeld-20261218.elf",
-    "sha256": "0ddfbc474219c22b7cf4169600359f68edbdcc9df1f1b70bd55b943ded3791d5"
+    "file": "firmware/nativeheld/NativeHeld-20261228.elf",
+    "sha256": "d2c260c78156a1262d35eefaf784c424e97117fefd74f35112683d521aa8567e"
   },
   "hardware_confirmed": [
-    "Wired OTA from v1.3.2 and post-reboot CRC readback",
-    "VIA keymap, macros and RGB settings restored and read back",
-    "Owner confirmed Bluetooth re-pairing by holding Fn and the selected channel key"
+    "Wired OTA from an intermediate USB build and two post-reboot CRC checks",
+    "Restored VIA keymap, macros and RGB matched the backup twice",
+    "Owner reported responsive simultaneous key presses over wireless with no perceptible added latency"
   ],
   "limitations_document": "docs/NATIVEHELD.md",
   "sources": {
     "src/build_firmware.py": "975e730fd7ce9e55fc45f38cfa4431a07fb00e2586d69af5b9f0b318c8a17d2d",
-    "src/build_nativeheld.py": "2715b35011be02de21b8bd021f835559779aec02ba6f754afd618e28b2ea8ae2",
+    "src/build_nativeheld.py": "d1e942727aea49502080104cb2677ba4c1454de5296ffd16227ad50a81720c4d",
     "src/nativeheld/compact/compact_holds.c": "544c18cae17ea343d258f1e44061fcb70e0325cda6bb17a527818053a96f10ec",
     "src/nativeheld/compact/compact_holds.h": "356f4785b178009b19a9017e79fab0404e59a26af360f847a86694fd0f18f9a9",
     "src/nativeheld/compact/delta_adapter.c": "a34dfce9c34260fa57f6314f8fa982a04d56ffe164a101c84644250e66e980ae",
     "src/nativeheld/compact/delta_adapter.h": "790c995ce352df4e6f656676bc871774fffe88819e1e158386e9c3c0af072b86",
     "src/nativeheld/compact/firmware_binding.c": "c1a699e4e4d49e3b4a455dbf7ae8205a35ceeabf3df725538cdbb7ad2a06d335",
     "src/nativeheld/compact/firmware_binding.h": "b27603fae315d9bda5268febf282617105958ea43a4391b03672359f88701c79",
-    "src/nativeheld/compact/firmware_hooks.S": "8bcd9026e1b367ea3323449c08ea6e44ee44f602f0c042b66d5e47391c275b43",
+    "src/nativeheld/compact/firmware_hooks.S": "f121c07f43816eb5add2d054941d8248bcbb10463736591002b8687f2fddf601",
     "src/nativeheld/compact/macro_stream.c": "85423639047b94b9f4b39abb4f8b3a6bba778ff50e9822a193c7dff60413baf4",
     "src/nativeheld/compact/macro_stream.h": "0773c3afe4d60cad164cc64d06eb013487ff06b5857edfcda307042ff55f7459",
     "src/nativeheld/compact/rc2_builtin_dictionary.h": "003ee0d3d33f618c4213f4e96719fbdca73f44f098a941661cd801bf7926b2f1",
@@ -203,8 +203,8 @@
     "src/nativeheld/core/oem_b91.h": "baf8d7398ef9a5d0f8246067caee73adb9ae1625bbba4b132c8752b03a3aeca8",
     "src/nativeheld/core/via_core.h": "048b7f13d4ffcfe914001161568a5e8f97ac5ca659e1cbe3bb2add628b60dd01",
     "src/nativeheld/elf_layout.py": "c36a5aeaab51152066273a0945c69435d59d3ea205cafd29da673d89a4d578a8",
-    "src/nativeheld/layout.ld": "4353f5644bbb42c539d1b5d00503a10114e4b0db98c3fce4e3e5a73a79218761",
-    "src/nativeheld/plan.json": "1c691791c6841bd8deb16ce3f2c9de92cbce91bf8638aec8eba56fc637fb0d55",
+    "src/nativeheld/layout.ld": "d734a53fa58f7cf990e3c6adafffb003ba780f8c11f2ccfab6aaedc017746c94",
+    "src/nativeheld/plan.json": "0e6ed310e1fbe7075bd986078d31be611d5e101788076d65ed1169d9b00fb279",
     "src/nativeheld/toolchain.json": "989f98480560a3597e22587f25b27fa7b014e637862b67ebf120b6d4396c028a",
     "src/nativeheld/trns.py": "08e565a69d43f542a686377ee45cebfc43859dd5d8fb11c4114f7941df7c858d"
   },
@@ -280,6 +280,78 @@
     [
       115440,
       115468
+    ],
+    [
+      112236,
+      112260
+    ],
+    [
+      112276,
+      112296
+    ],
+    [
+      112316,
+      112352
+    ],
+    [
+      112368,
+      112392
+    ],
+    [
+      112400,
+      112424
+    ],
+    [
+      112480,
+      112510
+    ],
+    [
+      69688,
+      69696
+    ],
+    [
+      69720,
+      69732
+    ],
+    [
+      69760,
+      69768
+    ],
+    [
+      69792,
+      69800
+    ],
+    [
+      70032,
+      70044
+    ],
+    [
+      70736,
+      70796
+    ],
+    [
+      76000,
+      76012
+    ],
+    [
+      76056,
+      76068
+    ],
+    [
+      76156,
+      76164
+    ],
+    [
+      76192,
+      76200
+    ],
+    [
+      76224,
+      76232
+    ],
+    [
+      76296,
+      76356
     ]
   ],
   "linked_sections": [
@@ -546,6 +618,114 @@
       "address": 536986352,
       "size": 28,
       "sha256": "1fa824afc8c28369eacb127107f6ff261ba71c610da21838f7deaa7e05852afa"
+    },
+    {
+      "name": ".text.cdb_usb_consumer",
+      "address": 536983148,
+      "size": 20,
+      "sha256": "405d283a9c58c66e6a12dbfc10d277c906d9cca983bfecf1f659212335dc4bde"
+    },
+    {
+      "name": ".text.cdb_usb_system",
+      "address": 536983188,
+      "size": 20,
+      "sha256": "1729dac0e87b904ab65687552820e0df75a756de7ca533db4b7ae8006370fcbf"
+    },
+    {
+      "name": ".text.cdb_usb_mouse",
+      "address": 536983228,
+      "size": 32,
+      "sha256": "76edbbc3f1aa298c33d7a3d6fe8cb38406a4aaefd6105d55b2db0c2de1816303"
+    },
+    {
+      "name": ".text.cdb_usb_nkro",
+      "address": 536983280,
+      "size": 20,
+      "sha256": "83dbd023bd3364934de305f13a41736c8e714a00dcca1c0573c0fd4197474cc6"
+    },
+    {
+      "name": ".text.cdb_usb_basic",
+      "address": 536983312,
+      "size": 20,
+      "sha256": "a6ea79f344f25ce9429c2029eb9d14b2945b945c6a382185ebfdf819027e2405"
+    },
+    {
+      "name": ".text.cdb_usb_write",
+      "address": 536983392,
+      "size": 24,
+      "sha256": "e8c04ccb33bb681e0daa30f0d5192549a67edad65ef080f1b8996ae22fd2ddf2"
+    },
+    {
+      "name": ".text.cdb_ble_consumer",
+      "address": 536940600,
+      "size": 8,
+      "sha256": "1ac29f5fc0f9c0ec280e40cd6d8b866e045480cfe99044af891ed7039d254508"
+    },
+    {
+      "name": ".text.cdb_ble_system",
+      "address": 536940632,
+      "size": 12,
+      "sha256": "533ec9899a1cffdbce26c4d866ae1ded79a945036dbe5c67022d8269fd99b11b"
+    },
+    {
+      "name": ".text.cdb_ble_nkro",
+      "address": 536940672,
+      "size": 8,
+      "sha256": "c76ffcc39d27cc55e4409e3b6c13da75bebbba307d20e81be4ed23d1edca593d"
+    },
+    {
+      "name": ".text.cdb_ble_basic",
+      "address": 536940704,
+      "size": 8,
+      "sha256": "2b2a4512b3f7b1dda6439406fff6be6dbdfc60b580c1cdc3937f7ccf8a880611"
+    },
+    {
+      "name": ".text.cdb_ble_mouse",
+      "address": 536940944,
+      "size": 12,
+      "sha256": "c3f1fd28b1a1363cda4002d20f2ab517f749b97244a9d0a6621879b2eb162ce2"
+    },
+    {
+      "name": ".text.cdb_radio_write",
+      "address": 536941648,
+      "size": 44,
+      "sha256": "dfde8a5fcd406b85bd2d4b2fc370974aa63a453eab177c9bb6a85add2f24c1b6"
+    },
+    {
+      "name": ".text.cdb_rf_mouse",
+      "address": 536946912,
+      "size": 12,
+      "sha256": "7405eddfcb55b198a34420e0079900187de10a5971f63fa31e6bfd17d0678e93"
+    },
+    {
+      "name": ".text.cdb_rf_system",
+      "address": 536946968,
+      "size": 12,
+      "sha256": "135e280df3bfee4bb6d1ea39b21b9f08df29033e162e79ae0e4d9de529c5e901"
+    },
+    {
+      "name": ".text.cdb_rf_basic",
+      "address": 536947068,
+      "size": 8,
+      "sha256": "c612ccd9498f05d1d648ad9d9e79936eca211e21fa71068e8df94b8cd6c35e53"
+    },
+    {
+      "name": ".text.cdb_rf_consumer",
+      "address": 536947104,
+      "size": 8,
+      "sha256": "2829e00644bbe952ecb78485bb2a305655bcd1d67096cad12e9b84349cc9d12d"
+    },
+    {
+      "name": ".text.cdb_rf_nkro",
+      "address": 536947136,
+      "size": 8,
+      "sha256": "d2463427337f9b1f186f2f973afc85a5f0370a117f410d71fb3254fbe0d7db73"
+    },
+    {
+      "name": ".text.cdb_radio_ack",
+      "address": 536947208,
+      "size": 44,
+      "sha256": "5cf961ea7168e6f8827ab3ee0d8fe7d21194f8d4fe32eee5705da28ab78c1b9f"
     }
   ],
   "pairing_patches": [

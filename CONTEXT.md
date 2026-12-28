@@ -1,8 +1,14 @@
 # Crush 80 firmware project context
 
-## Current result — 2026-12-18 (`v1.3.3`)
+## Current result — 2026-12-28 (`v1.3.4`)
 
-The owner's keyboard runs NativeHeld `v1.3.3` (`2e715951`). The owner
+The owner's keyboard runs NativeHeld `v1.3.4` (`94381247`). This fixes the
+modeled report race over USB, Bluetooth and 2.4 GHz. The owner reported
+responsive simultaneous wireless key presses with no perceptible added delay.
+
+## Previous result — 2026-12-18 (`v1.3.3`)
+
+On NativeHeld `v1.3.3` (`2e715951`) the owner
 confirmed Bluetooth re-pairing after holding Fn and the channel key.
 The 2.4 GHz pairing path was verified in emulation only.
 
@@ -185,11 +191,9 @@ unchanged.
 
 ## Known issues and limits
 
-- The retained OEM USB sender has a confirmed instruction-model race. An IRQ
-  during FIFO copying and dirty-flag acknowledgement can lose a release update.
-  NativeHeld does not fix it. It has not been reported by the owner on hardware.
-- Stock RGB effect 11 remains inconsistent. Effect 5 was checked across
-  USB → BLE → USB; separate per-transport RGB profiles were not established.
+- v1.3.4 fixes the modeled sender race. Interrupt timing and radio delivery
+  have not been measured on hardware.
+- Separate per-transport RGB profiles were not established.
 - Native chords, layers, Tap-Hold (`MT`/`LT`), `Caps Word`, and `OSM` passed the
   owner's checks across USB, 2.4 GHz, and BLE (`2026-11-02`), and hardware
   watchdog recovery (~4 s automatic MCU reset on runtime freeze) was confirmed
@@ -322,3 +326,81 @@ restart, two fresh attachments confirmed `2e715951`. Restored the latest
 VIA keymap, macros and RGB settings and verified two matching reads.
 The owner confirmed Bluetooth re-pairing. The emulator checks the pairing
 request for all four channels, not the over-the-air exchange.
+
+## 2026-12-28 — USB sender candidate (offline)
+
+On v1.3.3, releasing A from the matrix while the USB sender was copying A+B
+could leave A held at the host. The report in RAM already contained just B,
+but the sender cleared the dirty flag for the new state. The regression test
+uses the OEM FIFO loop at `0x2000cc30`, with the matrix dispatch requested
+after each byte. The eight cases failed on v1.3.3 and passed on the candidate.
+
+Six fixed sections reuse the call/ack blocks and old retry tails in
+`0x1b624..0x1b77e`. The guard saves MIE in the spare word at `0(sp)` and
+restores it after a single endpoint attempt and conditional acknowledgement.
+The endpoint has no wait loop. Busy reports stay pending. Mouse movement is
+consumed only on success. The longest observed masked path was 154 modeled
+instructions (NKRO); hardware latency has not been measured. The scanner,
+wireless senders, reset hooks, startup and OTA paths are unchanged.
+
+Candidate `build/Crush80-RGB-0108-NativeHeld-USBGuard-20261228.bin`:
+CRC `4e7f69d4`, SHA-256
+`aa32607a1846d0ea50088cccadebe224c333e28e13e28bed9526d858faae2d1e`.
+`build/usb-check/payload.elf` SHA-256
+`61855d99d7dd65f65b5c7c8bd33fe53f530f73600f820ab2c0eaa3c40636f4fd`.
+Two builds agreed. The new sections use 136 of 158 bytes inside the sender;
+the original 8102 payload bytes are identical. Offline sweeps covered 1013
+instruction boundaries across five report types with ready/busy endpoints
+and 1024 no-IRQ comparisons against v1.3.3. The live Tap-Hold test now
+finishes the current loop iteration before synchronous input and lets the
+main loop handle timeouts, avoiding re-entry into a paused `check_pending`.
+Release fixtures remain pinned to v1.3.3.
+
+## 2026-12-28 — USBGuard installed
+
+Owner approved `4e7f69d4` and backup/restore. The local flasher allows this
+exact candidate from v1.3.3 and a return to v1.3.3. The wired OTA from
+`2e715951` succeeded once. USB/IP detached during reboot; two fresh USB
+connections reported `4e7f69d4`. The post-OTA keymap matched factory 0108.
+Restored the current VIA macros, layout (20 changed chunks) and RGB settings.
+Two readbacks matched the pre-OTA backup. Detached to Windows. Physical
+typing and latency still need checking; the IRQ race was modeled offline.
+
+## 2026-12-28 — BLE and 2.4 GHz report queue
+
+Owner reported normal operation so far on USBGuard. In the model both
+wireless senders still lost the A release when interrupted between copying
+A+B into the queue and clearing the pending bit. The queued reports stopped
+at A+B despite the live buffer showing B alone. This is a producer-side
+reproduction; the emulator does not model radio delivery or host reception.
+
+ReportGuard keeps the tested USB code byte-identical. Ten HID call sites
+share a guard around enqueue (`0xc794`) and acknowledgement. The producer
+leaves flags and mouse movement pending on a full queue. It restores the
+previous MIE before the activity update (`0x9240`). Keepalives, consumers
+and radio service are unchanged. The wrapper uses 16 extra stack bytes.
+The new sections use 184 of 216 bytes in the existing sender code.
+Observed masked intervals: 63–132 instructions on success, 21–25 on full.
+
+`build/Crush80-RGB-0108-NativeHeld-ReportGuard-20261228.bin`: CRC `94381247`,
+SHA-256 `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf`.
+`build/report-check/payload.elf`: SHA-256
+`d2c260c78156a1262d35eefaf784c424e97117fefd74f35112683d521aa8567e`.
+Two builds matched. Both senders now queue A, A+B, B. Offline checks covered
+1858 interrupt positions, 3072 no-interrupt comparisons against USBGuard,
+full queue retries, producer index wrap and four cold-start RAM fills.
+The candidate flasher only permits this image from USBGuard and supports
+rollback to USBGuard. Physical radio testing and release packaging pending.
+
+## 2026-12-28 — ReportGuard installed
+
+Owner approved the backed-up upgrade from `4e7f69d4` to `94381247`.
+The single wired transfer returned OTA success. USB/IP disconnected on
+reboot; two fresh connections confirmed `94381247`. Factory keymap matched
+the 0108 baseline. Restored macros, 20 changed keymap chunks and the latest
+RGB settings. Two reads matched the pre-OTA backup. Returned to Windows.
+The owner confirmed simultaneous wireless input without noticeable added
+latency. No separate result was reported for each wireless transport.
+The v1.3.4 files use the installed image and matching ELF. The public
+flasher omits the intermediate build and permits rollback to v1.3.3, RC2
+or official 0108.

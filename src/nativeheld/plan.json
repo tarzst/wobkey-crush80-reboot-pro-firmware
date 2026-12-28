@@ -71,10 +71,82 @@
     [
       115440,
       115468
+    ],
+    [
+      112236,
+      112260
+    ],
+    [
+      112276,
+      112296
+    ],
+    [
+      112316,
+      112352
+    ],
+    [
+      112368,
+      112392
+    ],
+    [
+      112400,
+      112424
+    ],
+    [
+      112480,
+      112510
+    ],
+    [
+      69688,
+      69696
+    ],
+    [
+      69720,
+      69732
+    ],
+    [
+      69760,
+      69768
+    ],
+    [
+      69792,
+      69800
+    ],
+    [
+      70032,
+      70044
+    ],
+    [
+      70736,
+      70796
+    ],
+    [
+      76000,
+      76012
+    ],
+    [
+      76056,
+      76068
+    ],
+    [
+      76156,
+      76164
+    ],
+    [
+      76192,
+      76200
+    ],
+    [
+      76224,
+      76232
+    ],
+    [
+      76296,
+      76356
     ]
   ],
-  "allocated_bytes": 8102,
-  "capacity_bytes": 8132,
+  "allocated_bytes": 8422,
+  "capacity_bytes": 8506,
   "linked_sections": [
     {
       "name": ".text.cdb_hook_reset_common",
@@ -339,11 +411,119 @@
       "address": 536986352,
       "size": 28,
       "sha256": "1fa824afc8c28369eacb127107f6ff261ba71c610da21838f7deaa7e05852afa"
+    },
+    {
+      "name": ".text.cdb_usb_consumer",
+      "address": 536983148,
+      "size": 20,
+      "sha256": "405d283a9c58c66e6a12dbfc10d277c906d9cca983bfecf1f659212335dc4bde"
+    },
+    {
+      "name": ".text.cdb_usb_system",
+      "address": 536983188,
+      "size": 20,
+      "sha256": "1729dac0e87b904ab65687552820e0df75a756de7ca533db4b7ae8006370fcbf"
+    },
+    {
+      "name": ".text.cdb_usb_mouse",
+      "address": 536983228,
+      "size": 32,
+      "sha256": "76edbbc3f1aa298c33d7a3d6fe8cb38406a4aaefd6105d55b2db0c2de1816303"
+    },
+    {
+      "name": ".text.cdb_usb_nkro",
+      "address": 536983280,
+      "size": 20,
+      "sha256": "83dbd023bd3364934de305f13a41736c8e714a00dcca1c0573c0fd4197474cc6"
+    },
+    {
+      "name": ".text.cdb_usb_basic",
+      "address": 536983312,
+      "size": 20,
+      "sha256": "a6ea79f344f25ce9429c2029eb9d14b2945b945c6a382185ebfdf819027e2405"
+    },
+    {
+      "name": ".text.cdb_usb_write",
+      "address": 536983392,
+      "size": 24,
+      "sha256": "e8c04ccb33bb681e0daa30f0d5192549a67edad65ef080f1b8996ae22fd2ddf2"
+    },
+    {
+      "name": ".text.cdb_ble_consumer",
+      "address": 536940600,
+      "size": 8,
+      "sha256": "1ac29f5fc0f9c0ec280e40cd6d8b866e045480cfe99044af891ed7039d254508"
+    },
+    {
+      "name": ".text.cdb_ble_system",
+      "address": 536940632,
+      "size": 12,
+      "sha256": "533ec9899a1cffdbce26c4d866ae1ded79a945036dbe5c67022d8269fd99b11b"
+    },
+    {
+      "name": ".text.cdb_ble_nkro",
+      "address": 536940672,
+      "size": 8,
+      "sha256": "c76ffcc39d27cc55e4409e3b6c13da75bebbba307d20e81be4ed23d1edca593d"
+    },
+    {
+      "name": ".text.cdb_ble_basic",
+      "address": 536940704,
+      "size": 8,
+      "sha256": "2b2a4512b3f7b1dda6439406fff6be6dbdfc60b580c1cdc3937f7ccf8a880611"
+    },
+    {
+      "name": ".text.cdb_ble_mouse",
+      "address": 536940944,
+      "size": 12,
+      "sha256": "c3f1fd28b1a1363cda4002d20f2ab517f749b97244a9d0a6621879b2eb162ce2"
+    },
+    {
+      "name": ".text.cdb_radio_write",
+      "address": 536941648,
+      "size": 44,
+      "sha256": "dfde8a5fcd406b85bd2d4b2fc370974aa63a453eab177c9bb6a85add2f24c1b6"
+    },
+    {
+      "name": ".text.cdb_rf_mouse",
+      "address": 536946912,
+      "size": 12,
+      "sha256": "7405eddfcb55b198a34420e0079900187de10a5971f63fa31e6bfd17d0678e93"
+    },
+    {
+      "name": ".text.cdb_rf_system",
+      "address": 536946968,
+      "size": 12,
+      "sha256": "135e280df3bfee4bb6d1ea39b21b9f08df29033e162e79ae0e4d9de529c5e901"
+    },
+    {
+      "name": ".text.cdb_rf_basic",
+      "address": 536947068,
+      "size": 8,
+      "sha256": "c612ccd9498f05d1d648ad9d9e79936eca211e21fa71068e8df94b8cd6c35e53"
+    },
+    {
+      "name": ".text.cdb_rf_consumer",
+      "address": 536947104,
+      "size": 8,
+      "sha256": "2829e00644bbe952ecb78485bb2a305655bcd1d67096cad12e9b84349cc9d12d"
+    },
+    {
+      "name": ".text.cdb_rf_nkro",
+      "address": 536947136,
+      "size": 8,
+      "sha256": "d2463427337f9b1f186f2f973afc85a5f0370a117f410d71fb3254fbe0d7db73"
+    },
+    {
+      "name": ".text.cdb_radio_ack",
+      "address": 536947208,
+      "size": 44,
+      "sha256": "5cf961ea7168e6f8827ab3ee0d8fe7d21194f8d4fe32eee5705da28ab78c1b9f"
     }
   ],
   "base_sha256": "31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b",
-  "output_sha256": "4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f",
-  "output_crc": "2e715951",
+  "output_sha256": "21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf",
+  "output_crc": "94381247",
   "size": 124436,
   "hooks": [
     {
@@ -522,7 +702,19 @@
     "cdb_physical_handled": 536949396,
     "cdb_physical_stock": 536949374,
     "cdb_ready_continue": 536980964,
-    "cdb_macro_response": 536926928
+    "cdb_macro_response": 536926928,
+    "cdb_usb_endpoint_write": 536923184,
+    "cdb_usb_check_nkro": 536983100,
+    "cdb_usb_check_consumer": 536983104,
+    "cdb_usb_check_system": 536983108,
+    "cdb_usb_check_mouse": 536983112,
+    "cdb_usb_return": 536983120,
+    "cdb_radio_enqueue": 536922004,
+    "cdb_radio_activity": 536908352,
+    "cdb_ble_check_mouse": 536939940,
+    "cdb_ble_continue": 536939952,
+    "cdb_rf_check_mouse": 536946660,
+    "cdb_rf_continue": 536946668
   },
   "roots": [
     "cdb_rgb_frame",
@@ -535,7 +727,22 @@
     "cdb_reset_end",
     "cdb_macro_poll",
     "cdb_macro_scan",
-    "cdb_macro_empty"
+    "cdb_macro_empty",
+    "cdb_usb_consumer",
+    "cdb_usb_system",
+    "cdb_usb_mouse",
+    "cdb_usb_nkro",
+    "cdb_usb_basic",
+    "cdb_ble_consumer",
+    "cdb_ble_system",
+    "cdb_ble_nkro",
+    "cdb_ble_basic",
+    "cdb_ble_mouse",
+    "cdb_rf_mouse",
+    "cdb_rf_system",
+    "cdb_rf_basic",
+    "cdb_rf_consumer",
+    "cdb_rf_nkro"
   ],
   "pairing_patches": [
     {

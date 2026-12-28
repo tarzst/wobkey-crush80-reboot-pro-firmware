@@ -21,7 +21,7 @@ from nativeheld.trns import i_type, jal, patch as patch_trns
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'src/nativeheld'
 RELEASE_MANIFEST = ROOT / 'firmware/nativeheld/manifest.json'
-OUTPUT_SHA256 = '4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f'
+OUTPUT_SHA256 = '21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf'
 TRNS_SHA256 = '31722203eab882eb436b80c2bf02ee54d32c125b7474700c40a220c2b883918b'
 XIP = 0x20000000
 CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-Wconversion', '-Wshadow', '-Werror', '-Wpedantic',
@@ -29,7 +29,30 @@ CFLAGS = ['-std=c11', '-Wall', '-Wextra', '-Wconversion', '-Wshadow', '-Werror',
           '-fno-pic', '-msmall-data-limit=0', '-ffunction-sections', '-fdata-sections',
           '-fstack-usage', '-fno-tree-loop-distribute-patterns', '-fno-jump-tables']
 MODULES = ['compact_holds.c', 'delta_adapter.c', 'macro_stream.c', 'firmware_binding.c', 'via_commands.c']
-FIXED_SECTIONS = {'.text.cdb_hook_reset_common': 0xcccc, '.text.cdb_macro_poll': 0x13df8}
+FIXED_SECTIONS = {
+    '.text.cdb_hook_reset_common': 0xcccc,
+    '.text.cdb_macro_poll': 0x13df8,
+    # In-place USB call/ack blocks and the former retry tails.
+    '.text.cdb_usb_consumer': 0x1b66c,
+    '.text.cdb_usb_system': 0x1b694,
+    '.text.cdb_usb_mouse': 0x1b6bc,
+    '.text.cdb_usb_nkro': 0x1b6f0,
+    '.text.cdb_usb_basic': 0x1b710,
+    '.text.cdb_usb_write': 0x1b760,
+    # HID enqueue sites and the former success branches of both radio senders.
+    '.text.cdb_ble_consumer': 0x11038,
+    '.text.cdb_ble_system': 0x11058,
+    '.text.cdb_ble_nkro': 0x11080,
+    '.text.cdb_ble_basic': 0x110a0,
+    '.text.cdb_ble_mouse': 0x11190,
+    '.text.cdb_radio_write': 0x11450,
+    '.text.cdb_rf_mouse': 0x128e0,
+    '.text.cdb_rf_system': 0x12918,
+    '.text.cdb_rf_basic': 0x1297c,
+    '.text.cdb_rf_consumer': 0x129a0,
+    '.text.cdb_rf_nkro': 0x129c0,
+    '.text.cdb_radio_ack': 0x12a08,
+}
 WORKSPACE = 0x80be4
 
 
@@ -371,6 +394,8 @@ def assemble(rc2, elf, plan=None):
     for section in payload:
         record = expected[section.name]
         a, b = section.address - XIP, section.address - XIP + section.size
+        if a != FIXED_SECTIONS.get(section.name, a):
+            raise ValueError(f'misplaced fixed section: {section.name}')
         if section.kind != 1 or section.flags & 1 or section.address % max(section.alignment, 2) or \
                 not 0 <= a < b <= len(image) - 4 or \
                 not any(start <= a and b <= end for start, end in plan['regions']) or \
@@ -415,7 +440,7 @@ def assemble(rc2, elf, plan=None):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--source', type=Path, default=ROOT / 'firmware/patched/Crush80-RGB-20260618-MacLayers-RC2.bin')
-    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin')
+    parser.add_argument('--output', type=Path, default=ROOT / 'build/Crush80-RGB-0108-NativeHeld-20261228.bin')
     parser.add_argument('--build-dir', type=Path, default=ROOT / 'build/nativeheld')
     parser.add_argument('--cc', default='riscv64-unknown-elf-gcc')
     parser.add_argument('--repack', action='store_true', help='recompute section packing, layout.ld and plan.json')

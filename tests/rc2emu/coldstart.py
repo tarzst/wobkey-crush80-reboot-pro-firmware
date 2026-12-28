@@ -158,6 +158,22 @@ class Live:
     def run(self, ms):
         run_ms(self.m, ms)
 
+    def finish_iteration(self):
+        """Reach a main-loop boundary before injecting synchronous events."""
+        c = self.m.cpu
+
+        def boundary(cpu, pc, op):
+            if pc == MAIN_LOOP:
+                raise StopIteration
+
+        previous, c.trace = c.trace, boundary
+        try:
+            c.run(c.steps + 200000)
+        except StopIteration:
+            pass
+        finally:
+            c.trace = previous
+
     def event(self, position, down):
         c = self.m.cpu
         saved = (list(c.x), c.pc, dict(c.csr), c.steps)

@@ -212,4 +212,121 @@ cdb_reset_end:
     restore_callers 80
     ret
 
+/* USB sender 0x1b624: the OEM dispatch, report IDs, reset scope and epilogue
+ * stay in place. Protect ONE bounded FIFO write through its acknowledgement.
+ * The leaf at 0xcc30 returns immediately on busy; never wait for the host
+ * here. The sender's 16-byte frame has 0(sp) free (s1/s0/ra at +4/+8/+12).
+ * Both success and retry reload the pending flags for the next report.
+ */
+    .section .text.cdb_usb_write,"ax",@progbits
+cdb_usb_write:
+    csrrci a5, mstatus, 8
+    sw a5, 0(sp)
+    jal zero, cdb_usb_endpoint_write
+cdb_usb_finish:
+    lw s1, 0(sp)
+    andi s1, s1, 8
+    csrs mstatus, s1
+    lbu s1, 0(s0)
+    ret
+
+    .macro usb_report name, mask, next
+    .section .text.\name,"ax",@progbits
+    .global \name
+\name:
+    jal ra, cdb_usb_write
+    bnez a0, 1f
+    lw a5, 0(s0)
+    andi a5, a5, ~\mask
+    sw a5, 0(s0)
+1:  jal ra, cdb_usb_finish
+    jal zero, \next
+    .endm
+
+    usb_report cdb_usb_basic,    2, cdb_usb_check_nkro
+    usb_report cdb_usb_nkro,     4, cdb_usb_check_consumer
+    usb_report cdb_usb_consumer, 8, cdb_usb_check_system
+    usb_report cdb_usb_system,  16, cdb_usb_check_mouse
+
+    .section .text.cdb_usb_mouse,"ax",@progbits
+    .global cdb_usb_mouse
+cdb_usb_mouse:
+    jal ra, cdb_usb_write
+    bnez a0, 1f
+    lw a5, 0(s0)
+    li a4, ~0x4000
+    and a5, a5, a4
+    sw a5, 0(s0)
+    /* Consume relative movement only on success. Keep held buttons. */
+    sw zero, 2(s1)
+    sh zero, 6(s1)
+1:  jal ra, cdb_usb_finish
+    jal zero, cdb_usb_return
+
+/* BLE and 2.4 GHz share the 16-entry OEM report queue. Only replace the
+ * ten HID producers. Leave keepalives, radio service and queue consumers
+ * alone. a0..a2 are the original source, type and length (at most 15).
+ * a3 is the status-byte AND mask, or zero for the mouse. */
+    .macro radio_report name, mask, next=
+    .section .text.\name,"ax",@progbits
+    .global \name
+\name:
+    li a3, \mask
+    nop
+    jal ra, cdb_radio_write
+    .ifnb \next
+    jal zero, \next
+    .endif
+    .endm
+
+    radio_report cdb_ble_basic,    ~2
+    radio_report cdb_ble_nkro,     ~4
+    radio_report cdb_ble_consumer, ~8
+    radio_report cdb_ble_system,   ~16, cdb_ble_check_mouse
+    radio_report cdb_ble_mouse,      0, cdb_ble_continue
+    radio_report cdb_rf_basic,     ~2
+    radio_report cdb_rf_nkro,      ~4
+    radio_report cdb_rf_consumer,  ~8
+    radio_report cdb_rf_system,    ~16, cdb_rf_check_mouse
+    radio_report cdb_rf_mouse,       0, cdb_rf_continue
+
+/* Reuse the old success branches. The queue helper returns immediately
+ * when full. Restore MIE before running the OEM idle-timer update. */
+    .section .text.cdb_radio_write,"ax",@progbits
+cdb_radio_write:
+    addi sp, sp, -16
+    sw ra, 12(sp)
+    sw a3, 8(sp)
+    csrrci a5, mstatus, 8
+    sw a5, 4(sp)
+    jal ra, cdb_radio_enqueue
+    beqz a0, 1f
+    lw a3, 8(sp)
+    jal ra, cdb_radio_ack
+1:  lw a5, 4(sp)
+    andi a5, a5, 8
+    csrs mstatus, a5
+    lw ra, 12(sp)
+    addi sp, sp, 16
+    beqz a0, 2f
+    jal zero, cdb_radio_activity
+2:  ret
+
+    .section .text.cdb_radio_ack,"ax",@progbits
+cdb_radio_ack:
+    lui a4, %hi(0x80b24)
+    bnez a3, 1f
+    /* gp+805 bit 6, and six bytes of movement at gp+862. */
+    sh zero, %lo(0x80b5e)(a4)
+    sh zero, %lo(0x80b60)(a4)
+    sh zero, %lo(0x80b62)(a4)
+    lbu a5, %lo(0x80b25)(a4)
+    andi a5, a5, ~64
+    sb a5, %lo(0x80b25)(a4)
+    ret
+1:  lbu a5, %lo(0x80b24)(a4)
+    and a5, a5, a3
+    sb a5, %lo(0x80b24)(a4)
+    ret
+
     .section .note.GNU-stack,"",@progbits

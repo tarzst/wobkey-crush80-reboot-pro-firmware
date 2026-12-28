@@ -1,4 +1,4 @@
-# NativeHeld — 2026-12-18 (`v1.3.3`)
+# NativeHeld — 2026-12-28 (`v1.3.4`)
 
 This document covers the hardware-tested NativeHeld application images for the
 WOBKEY Crush 80 Reboot Pro RGB, based on official USB release 0108. They add
@@ -11,7 +11,13 @@ B91 hardware watchdog protection to RC2. This is an experimental,
 hardware-tested firmware patch, not a full QMK port or a guarantee against
 bricking.
 
-- Current release (`v1.3.3`, 2026-12-18):
+- Current release (`v1.3.4`, 2026-12-28):
+  - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin`
+  - Reference ELF: `firmware/nativeheld/NativeHeld-20261228.elf`
+  - Size: 124436 bytes (`8422 / 8506` payload bytes used)
+  - SHA-256: `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf`
+  - OTA CRC: `94381247`
+- Wireless pairing fix (`v1.3.3`, 2026-12-18):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261218.elf` (same payload as v1.3.2)
   - Size: 124436 bytes (`8102 / 8132` payload bytes used)
@@ -115,14 +121,14 @@ well as `MT`, `LT`, `OSL` and `OSM` bindings.
 ## Reproduce from C and assembly
 
 Python 3 and an RV32-capable `riscv64-unknown-elf-gcc` toolchain are required.
-The v1.3.3 build used GCC 14.2.0 and binutils
+The v1.3.4 build used GCC 14.2.0 and binutils
 2.45.50.20251209-1ubuntu1+7build1 on Ubuntu amd64 (WSL2). The original
 ARM64 package hashes are in `src/nativeheld/toolchain.json`. Compiler versions can change
 code generation. The builder rejects any section or final SHA that differs
 from the tested image.
 
 ```bash
-# Verify v1.3.3 (2e715951) from its reference ELF without a compiler:
+# Verify v1.3.4 (94381247) from its reference ELF without a compiler:
 python3 src/build_nativeheld.py --verify
 
 # Build the current refactored source tree against src/nativeheld/plan.json:
@@ -140,7 +146,7 @@ original bytes at all three sites and every compiled section against
 application startup and initializer sources, and requires the original image
 length and tested CRC/SHA. It never opens a keyboard.
 
-`firmware/nativeheld/manifest.json` describes v1.3.3. The preview.1 placement
+`firmware/nativeheld/manifest.json` describes v1.3.4. The preview.1 placement
 and original source hashes are archived in `manifest-20261021.json`.
 `--repack` updates the development placement only. Release metadata and
 checksums stay pinned until a new image has been validated.
@@ -148,7 +154,35 @@ checksums stay pinned until a new image has been validated.
 The original vendor firmware remains proprietary; this is a binary patch with
 source for the replacement components, not the manufacturer's firmware source.
 
+## Report delivery in v1.3.4
+
+With low-latency scanning enabled, the timer interrupt can change the report
+while the main loop copies it. For example, releasing A while A+B is being
+copied can leave B alone in RAM. The old sender then clears the pending flag
+for that newer state, leaving the host with A+B.
+
+The sender now masks interrupts for one bounded copy and the corresponding
+flag update. USB (`0x1B624`) writes to the endpoint; BLE (`0x10CBC`) and
+2.4 GHz (`0x125E4`) enqueue through `0xC794`. A busy endpoint or full queue
+leaves the report pending. Mouse movement is consumed only on success.
+The guard restores the previous interrupt state before further processing.
+It does not wait for the USB host or radio. The additional 320 payload bytes
+reuse existing sender code: 136 bytes in USB and 184 in the wireless paths.
+
 ## Validation
+
+The owner reported normal USB operation on an intermediate build with the
+same USB sender. After the wired update to `94381247`, two fresh connections
+confirmed the CRC and two settings reads matched the pre-update backup.
+The owner reported responsive overlapping key presses over wireless with
+no noticeable increase in latency. No instrumented latency measurements or
+separate hardware results for each wireless transport are available.
+
+Instruction emulation reproduced the lost release on all three paths before
+the fix. The regression tests check the sequence A → A+B → B at the USB
+FIFO and in both wireless queues, including deferred interrupts. They also
+cover busy endpoints, full queues, queue index wrap and restoration of the
+interrupt-enable bit. Radio delivery beyond the queue is outside the model.
 
 The owner confirmed Bluetooth re-pairing on v1.3.3 after a wired update from
 v1.3.2. Two reads matched the pre-update VIA keymap, macros and RGB settings.
@@ -189,11 +223,8 @@ The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Known limitations
 
-- The retained OEM USB sender has a modeled race: an interrupt between FIFO
-  byte copies and the caller's dirty-flag acknowledgement can lose a release
-  update. It was reproduced in instruction emulation; the user has not reported
-  it on hardware. This image does not fix that race. A successful normal-use
-  test does not establish that all interrupt interleavings are safe.
+- The sender fix covers the modeled copy/acknowledgement race. It cannot
+  guarantee delivery through disconnects, sleep or radio packet loss.
 - OTA resets settings. Export the VIA layout/macros and record RGB settings
   before an update, then restore them and check after reconnecting.
 - Recovery with the official Windows updater requires a working OTA interface.
@@ -202,19 +233,20 @@ The latter is covered offline; the hardware backup already contained `0x00`.
 
 ## Flasher policy
 
-Use `tools/crush80.py` from v1.3.3. It accepts the exact v1.3.3 image from
+Use `tools/crush80.py` from v1.3.4. It accepts the exact v1.3.4 image from
 official 0108, RC2, NativeHeld preview.1, preview.2, v1.2.0, v1.3.0, v1.3.1,
-v1.3.2 or v1.3.3. Rollback targets are official 0108, RC2 and v1.3.2.
-Transitions other than v1.3.2 → v1.3.3 were checked offline.
+v1.3.2, v1.3.3 or v1.3.4. Rollback targets are official 0108, RC2 and v1.3.3.
+The hardware test used an intermediate USB build. Direct transitions from
+published versions and rollback policies were checked offline.
 If the restart disconnects USB/IP after OTA reports success, reattach and
-check `info` for `2e715951` before considering another flash.
+check `info` for `94381247` before considering another flash.
 
 After saving settings, a deliberate update uses:
 
 ```bash
 python3 tools/crush80.py info
 python3 tools/crush80.py flash \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin --yes
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin --yes
 ```
 
 Flashing is optional and carries the limitations above. This repository update

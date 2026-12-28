@@ -5,8 +5,12 @@
 Воспроизводимые патчи для **WOBKEY Crush 80 Reboot Pro RGB** на основе
 официальной прошивки WOBLAB от 2026-06-18, USB-версия **0108**.
 
-[**NativeHeld v1.3.3**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.3)
-возвращает запуск сопряжения по долгому нажатию. В режиме Bluetooth выберите
+[**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
+исправляет гонку, из-за которой при одновременных нажатиях клавиатура могла
+пропустить отпускание клавиши по **USB, Bluetooth и 2,4 ГГц**. Менять назначения
+в раскладке не нужно.
+
+**Сопряжение:** в режиме Bluetooth выберите
 канал через **Fn + 1/2/3**, затем удерживайте **Fn** и ту же цифру около
 трёх секунд до быстрого мигания индикатора. В режиме 2,4 ГГц удерживайте **Fn + 4**.
 
@@ -57,7 +61,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 
 | Версия | Возможности |
 |---|---|
-| [NativeHeld v1.3.3](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.3) | Текущая версия: исправления сопряжения, RGB и заводской Fn, слои QMK/VIA, Tap-Hold, Caps Word, удержания `QK_MODS` и аппаратный Watchdog. |
+| [NativeHeld v1.3.4](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4) | Текущая версия: исправления обработки отпусканий, сопряжения, RGB и заводской Fn, слои QMK/VIA, Tap-Hold, Caps Word, удержания `QK_MODS` и аппаратный Watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Предыдущая сборка: macOS-слои, прозрачные клавиши Fn-слоя, сочетания `QK_MODS` и заменённые обработчики VIA/макросов. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Предыдущее исправление macOS-слоёв и F-ряда. Сохраняет штатный обработчик VIA; нативных `QK_MODS` и `KC_TRNS` нет. |
 
@@ -75,7 +79,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 2. Скачайте и распакуйте архив исходников из релиза NativeHeld либо клонируйте тег:
 
    ```bash
-   git clone --branch v1.3.3 --depth 1 \
+   git clone --branch v1.3.4 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -89,11 +93,11 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
    ```bash
    python3 tools/crush80.py info
    python3 tools/crush80.py flash \
-     firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin --yes
+     firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin --yes
    ```
 
 Прошиватор проверяет точный хеш образа и разрешённый исходный CRC, ждёт
-подтверждения OTA и после перезапуска проверяет CRC **2e715951** на новом
+подтверждения OTA и после перезапуска проверяет CRC **94381247** на новом
 соединении. Неизвестные образы и исходные версии отклоняются. Список переходов
 и границы их аппаратной проверки описаны в [политике прошивки](docs/NATIVEHELD.md#flasher-policy).
 После обновления восстановите настройки и проверьте назначения после переподключения.
@@ -106,23 +110,24 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 
 ```bash
 python3 tools/crush80.py dry-run \
-  firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin
+  firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin
 ```
 
-Политика прошиватора допускает откат на официальную 0108, RC2 и v1.3.2.
+Политика прошиватора допускает откат на официальную 0108, RC2 и v1.3.3.
 Для программного отката нужен работающий OTA-интерфейс. Если клавиатура
 перестанет определяться, восстановление программным способом не гарантируется.
 
 ## Проверки и известные ограничения
 
+На v1.3.4 владелец проверил одновременные нажатия по беспроводной связи
+и не заметил роста задержки. Ввод по USB проверен на промежуточной сборке
+с тем же кодом отправки по USB. Гонку воспроизвели и проверили исправление
+в эмуляторе. Инструментальных замеров задержки не проводили.
+
 Владелец подтвердил **повторное сопряжение по Bluetooth** на одной клавиатуре
 с v1.3.3. Сопряжение **2,4 ГГц** проверено только в эмуляторе. Исправления
 подсветки из v1.3.2 проверены на этой клавиатуре по USB, Bluetooth и 2,4 ГГц.
 
-- В штатном USB-отправителе остаётся гонка, воспроизведённая в эмуляторе:
-  прерывание во время копирования FIFO и сброса флага изменений может привести
-  к потере обновления отчёта, включая отпускание. Эта сборка её не исправляет;
-  на железе пользователь её не наблюдал.
 - Не проверены на железе все варианты сна, переполнения и вложенных прерываний.
 - Исправление байта 511 проверено офлайн. Аппаратный бэкап уже содержал там
   ноль, поэтому чтение обратно не было независимой проверкой исправления.
@@ -133,6 +138,7 @@ python3 tools/crush80.py dry-run \
 
 | Образ | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.3.4 (2026-12-28)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin) | `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf` | `94381247` |
 | [NativeHeld v1.3.3 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin) | `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f` | `2e715951` |
 | [NativeHeld v1.3.2 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261218.bin) | `47b6da37c37bfc507846d2238c152b1868af8e1232642049065360cdcc589c90` | `d852d17a` |
 | [NativeHeld v1.3.1 (2026-12-17)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261217.bin) | `add4d16cddd9d1dc402ffbd9f76773073b3e020e8cba4bcbff6203772a223245` | `0b43de9a` |
