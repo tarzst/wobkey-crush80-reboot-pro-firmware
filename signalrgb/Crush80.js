@@ -1,4 +1,4 @@
-// Wired Crush 80 Reboot Pro, NativeHeld v1.4.0-preview.1 and preview.2, C8 v1.
+// Wired Crush 80 Reboot Pro, NativeHeld v1.4.0 and v1.4.0-preview.1, C8 v1.
 export function Name() { return "WOBKEY Crush 80 Reboot Pro RGB"; }
 export function Publisher() { return "tarzst"; }
 export function VendorId() { return 0x320f; }
@@ -6,7 +6,7 @@ export function ProductId() { return 0x5055; }
 export function Type() { return "hid"; }
 export function DeviceType() { return "keyboard"; }
 export function ImageUrl() {
-    return "https://raw.githubusercontent.com/tarzst/wobkey-crush80-reboot-pro-firmware/v1.4.0-preview.2/signalrgb/Crush80.png";
+    return "https://raw.githubusercontent.com/tarzst/wobkey-crush80-reboot-pro-firmware/v1.4.0/signalrgb/Crush80.png";
 }
 export function Size() { return [37, 11]; }
 export function DeviceMessage() {

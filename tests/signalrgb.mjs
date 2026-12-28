@@ -13,7 +13,7 @@ for (const field of Object.keys(endpoint)) {
 check(plugin.VendorId() === 0x320f && plugin.ProductId() === 0x5055, "USB IDs");
 check(plugin.Type() === "hid" && plugin.DeviceType() === "keyboard", "keyboard category and HID transport");
 check(plugin.ImageUrl().startsWith("https://raw.githubusercontent.com/") &&
-    plugin.ImageUrl().endsWith("/v1.4.0-preview.2/signalrgb/Crush80.png"), "versioned keyboard art");
+    plugin.ImageUrl().endsWith("/v1.4.0/signalrgb/Crush80.png"), "versioned keyboard art");
 check(plugin.DeviceMessage().length === 2, "device message and tooltip");
 const [control, performance] = plugin.ControllableParameters();
 check(control.property === "LightingMode" && control.default === "SignalRGB", "lighting control");

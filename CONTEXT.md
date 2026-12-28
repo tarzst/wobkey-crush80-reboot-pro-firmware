@@ -572,3 +572,13 @@ the previous `Keyboard` setting is still accepted. The plugin declares the
 keyboard category and links to original 1024×1024 PNG artwork at the tag.
 The controller table, macro playback limitation, upgrade and rollback are
 documented in `docs/DYNAMIC-LIGHTING.md` and `docs/DYNAMIC-LIGHTING.ru.md`.
+
+### 2026-12-28 — NativeHeld v1.4.0
+
+One release target: Windows Dynamic Lighting + SignalRGB, identical to
+preview.2 (`0f7ea785`, 124436 bytes). No reflash is needed for preview.2.
+The versioned plugin artwork URL now points to the stable tag. The supported
+path remains v1.3.4 → preview.1 → v1.4.0 and the reverse for rollback.
+VIA macro playback is unavailable on v1.4.0; preview.1 remains the option
+for users needing both SignalRGB and macro playback. No additional hardware
+tests or changes to the firmware were made for this release.

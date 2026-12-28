@@ -1,4 +1,9 @@
-# NativeHeld — 2026-12-28 (`v1.3.4`)
+# NativeHeld — 2026-12-28 (`v1.4.0`)
+
+For [Windows Dynamic Lighting and SignalRGB](DYNAMIC-LIGHTING.md), use
+v1.4.0 (`0f7ea785`, identical to preview.2). It builds on the v1.3.4
+runtime below through [preview.1](PER-KEY-RGB.md). The LampArray overlay
+replaces VIA macro playback; storage and editing remain available.
 
 This document covers the hardware-tested NativeHeld application images for the
 WOBKEY Crush 80 Reboot Pro RGB, based on official USB release 0108. They add
@@ -11,7 +16,7 @@ B91 hardware watchdog protection to RC2. This is an experimental,
 hardware-tested firmware patch, not a full QMK port or a guarantee against
 bricking.
 
-- Current release (`v1.3.4`, 2026-12-28):
+- Base runtime (`v1.3.4`, 2026-12-28):
   - File: `firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin`
   - Reference ELF: `firmware/nativeheld/NativeHeld-20261228.elf`
   - Size: 124436 bytes (`8422 / 8506` payload bytes used)

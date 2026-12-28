@@ -1,4 +1,4 @@
-"""Build or verify NativeHeld v1.4.0-preview.2 without opening a device."""
+"""Build or verify NativeHeld v1.4.0 without opening a device."""
 import argparse
 import hashlib
 import json
@@ -14,7 +14,7 @@ from nativeheld.elf_layout import sections
 ROOT = Path(__file__).resolve().parent
 BASE = 0x20000000
 BUILD = ROOT.parent / 'build' / 'lamparray'
-VERSION = 'v1.4.0-preview.2'
+VERSION = 'v1.4.0'
 IMAGE = ROOT.parent / f'firmware/patched/Crush80-RGB-0108-NativeHeld-{VERSION}.bin'
 OVERLAY = ROOT.parent / f'firmware/nativeheld/LampArray-{VERSION}.elf'
 ART = PLUGIN.with_suffix('.png')
@@ -125,7 +125,7 @@ def assemble(original, elf):
     if len(image) != 124436 or zlib.crc32(image) != 0xffffffff:
         raise ValueError('bad image size or CRC')
     if hashlib.sha256(image).hexdigest() != OUTPUT_SHA256:
-        raise ValueError('image differs from the hardware-tested LampArray preview')
+        raise ValueError('image differs from the hardware-tested LampArray release')
     return bytes(image), sizes
 
 

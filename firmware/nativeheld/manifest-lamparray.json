@@ -1,5 +1,5 @@
 {
-  "version": "v1.4.0-preview.2",
+  "version": "v1.4.0",
   "transport": "USB 320f:5055",
   "led_count": 92,
   "protocols": [
@@ -14,20 +14,20 @@
     "crc": "ac97b4fa"
   },
   "image": {
-    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.2.bin",
+    "file": "firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0.bin",
     "bytes": 124436,
     "sha256": "02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e",
     "crc": "0f7ea785"
   },
   "overlay": {
-    "file": "firmware/nativeheld/LampArray-v1.4.0-preview.2.elf",
+    "file": "firmware/nativeheld/LampArray-v1.4.0.elf",
     "bytes": 21232,
     "sha256": "7d1764f0333d2e79d842347cbc357f88e7f3141f97ca4ee7cb1fd81170c575ea"
   },
   "plugin": {
     "file": "signalrgb/Crush80.js",
-    "bytes": 6271,
-    "sha256": "af62c323b347b547580da624387a2a7204030d779f95d991067366a1d04502b3"
+    "bytes": 6258,
+    "sha256": "42023023235ea66239b38df489ce128dd92c8688d3abfb5c2ed971ec2a74be7c"
   },
   "artwork": {
     "file": "signalrgb/Crush80.png",

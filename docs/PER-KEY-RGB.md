@@ -2,8 +2,8 @@
 
 [Русский](PER-KEY-RGB.ru.md)
 
-For Windows 11 Dynamic Lighting, see [preview.2](DYNAMIC-LIGHTING.md).
-Stay on preview.1 if you need VIA macro playback. The plugin in the preview.2
+For Windows 11 Dynamic Lighting, see [v1.4.0](DYNAMIC-LIGHTING.md).
+Stay on preview.1 if you need VIA macro playback. The plugin in the v1.4.0
 archive also works on preview.1, where **Keyboard / Windows** means onboard
 effects only. The original preview.1 plugin labels this option **Keyboard**.
 
@@ -31,7 +31,7 @@ Dynamic Lighting are outside the scope of this preview.
 1. Export your VIA layout and macros and record RGB settings. Close VIA
    and exit SignalRGB from the system tray. Connect the keyboard by cable
    and select wired mode.
-2. Extract **v1.4.0-preview.1**. Use its `tools/crush80.py` for both
+2. Extract the **v1.4.0** ZIP. Use its `tools/crush80.py` for both
    installation and rollback. Install Python 3 and HIDAPI. On Windows
    you can use `py -3` in place of `python3`. If needed, set the environment
    variable `CRUSH80_HIDAPI_LIBRARY` to the full path to `hidapi.dll`.
@@ -54,7 +54,8 @@ Dynamic Lighting are outside the scope of this preview.
 
 4. Wait for confirmation of CRC `ac97b4fa`. If the device disconnects
    during reboot after OTA success, reconnect and check `info` before
-   considering another flash. Restore settings in VIA, then close VIA.
+   considering another flash. **Upgrading to v1.4.0?** Return to
+   [step 3](DYNAMIC-LIGHTING.md#install) now. Otherwise restore settings in VIA and close VIA.
 5. Copy `signalrgb/Crush80.js` to **Documents → WhirlwindFX → Plugins**.
    Back up any previous copy outside the plugin folder. Start SignalRGB.
    Under **Devices → WOBKEY Crush 80 Reboot Pro RGB → Inspector**, look for
@@ -64,7 +65,7 @@ Dynamic Lighting are outside the scope of this preview.
 ## Roll back to v1.3.4
 
 Back up settings again and close both applications. Move `Crush80.js` out of
-the plugin folder. Confirm `ac97b4fa` with `info`. Use the **preview**
+the plugin folder. Confirm `ac97b4fa` with `info`. Use the **v1.4.0**
 flasher and the v1.3.4 image:
 
 ```sh
@@ -128,9 +129,9 @@ image byte for byte. The JS test runs the plugin against a mock SignalRGB
 API. The emulator then replays its reports through the main loop and checks
 USB replies and the GRB symbols delivered to the LED driver.
 
-Before a stable release, verify each LED position, brightness and power,
+Open hardware checks include individual LED positions, brightness and power,
 USB unplugging, application crashes, return to VIA and extended typing with
-several keys held down on hardware.
+several keys held down.
 
 ## C8 v1 protocol
 

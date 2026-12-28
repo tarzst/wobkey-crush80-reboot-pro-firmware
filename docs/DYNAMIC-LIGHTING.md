@@ -1,4 +1,4 @@
-# Windows Dynamic Lighting + SignalRGB · v1.4.0-preview.2
+# Windows Dynamic Lighting + SignalRGB · v1.4.0
 
 [Русский](DYNAMIC-LIGHTING.ru.md) · [Install](#install) · [Switch controllers](#switch-controllers) · [Rollback](#rollback)
 
@@ -9,16 +9,17 @@ or the keyboard's built-in Fn effects.
 
 > [!WARNING]
 > **Experimental. Wired USB `320f:5055` on the Reboot Pro RGB only.**
-> Preview.2 uses the VIA macro player's space for LampArray. VIA can read
+> v1.4.0 uses the VIA macro player's space for LampArray. VIA can read
 > and write macro data, but assigned macros do not play. If you rely on
 > them, use [preview.1](PER-KEY-RGB.md). Every flash resets settings.
 > Rollback requires working USB and OTA; recovery is not guaranteed.
 
 ## Install
 
-Use the extracted `Crush80-NativeHeld-v1.4.0-preview.2.zip` for the entire
-procedure, including rollback. It contains the flasher, both previews,
-the stable v1.3.4 image and the optional plugin.
+Use the extracted `Crush80-NativeHeld-v1.4.0.zip` for the entire
+procedure, including rollback. It contains v1.4.0, the flasher, the optional
+plugin and two earlier images for upgrades and rollback (preview.1 and v1.3.4).
+The v1.4.0 firmware is byte-identical to v1.4.0-preview.2.
 
 1. Export your VIA layout and macros and note the RGB settings. Close VIA
    and exit SignalRGB from the system tray. Connect by cable and select
@@ -36,15 +37,15 @@ the stable v1.3.4 image and the optional plugin.
 
    | CRC | Installed firmware | Next step |
    |---|---|---|
-   | `0f7ea785` | preview.2 | Skip flashing. Choose a controller below. |
+   | `0f7ea785` | v1.4.0 or preview.2 | Skip flashing. Choose a controller below. |
    | `ac97b4fa` | preview.1 | Continue to step 3. |
    | `94381247` | v1.3.4 | [Install preview.1](PER-KEY-RGB.md#install-from-nativeheld-v134) first. Verify `ac97b4fa`, then continue here. Restore settings after the final flash. |
-   | Other | Different firmware | Stop. Check the [stable upgrade guide](../README.md) before proceeding. |
+   | Other | Different firmware | Stop. Check the [v1.3.4 upgrade guide](../README.md#install-v134-from-an-earlier-supported-firmware) before proceeding. |
 
 3. Only from `ac97b4fa`, run:
 
    ```sh
-   python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.2.bin --yes
+   python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0.bin --yes
    ```
 
 4. Wait for `0f7ea785`. If the updater reports OTA success but loses the
@@ -86,7 +87,7 @@ they share a HID interface.
 ## Rollback
 
 Back up again, close both apps and disable Dynamic Lighting for the board.
-Confirm `0f7ea785` with `info`. Use the **preview.2 flasher**:
+Confirm `0f7ea785` with `info`. Use the **v1.4.0 flasher**:
 
 ```sh
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin --yes
@@ -111,8 +112,8 @@ before restoring. Both downgrade steps were checked offline only.
   compacts the OEM keycode table and reuses macro playback code and scratch
   space. The [manifest](../firmware/nativeheld/manifest-lamparray.json)
   identifies the exact firmware, overlay, plugin and artwork.
-- `--verify` reconstructs both previews from the packaged ELFs. To build
-  preview.2 from its assembly source and run the tests, use
+- `--verify` reconstructs preview.1 and v1.4.0 from the packaged ELFs. To build
+  v1.4.0 from its assembly source and run the tests, use
   `riscv64-unknown-elf-gcc` (tested with GCC 14.2) and QuickJS or Node 22:
 
   ```sh

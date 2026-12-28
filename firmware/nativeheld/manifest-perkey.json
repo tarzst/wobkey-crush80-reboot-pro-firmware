@@ -21,9 +21,9 @@
     "sha256": "09086df9b809c9038975ef9c06668091f448b57a99241445cbdeee912bacc269"
   },
   "plugin": {
-    "version": "v1.4.0-preview.2",
+    "version": "v1.4.0",
     "file": "signalrgb/Crush80.js",
-    "bytes": 6271,
-    "sha256": "af62c323b347b547580da624387a2a7204030d779f95d991067366a1d04502b3"
+    "bytes": 6258,
+    "sha256": "42023023235ea66239b38df489ce128dd92c8688d3abfb5c2ed971ec2a74be7c"
   }
 }

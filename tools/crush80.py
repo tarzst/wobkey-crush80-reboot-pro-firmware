@@ -69,7 +69,7 @@ APPROVED_FLASH_IMAGES = {
         {'name': 'NativeHeld v1.4.0-preview.1 (SignalRGB USB)', 'crc': 0xAC97B4FA,
          'from_crcs': (0x94381247, 0x0F7EA785)},
     '02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e':
-        {'name': 'NativeHeld v1.4.0-preview.2 (USB LampArray, macro playback disabled)', 'crc': 0x0F7EA785,
+        {'name': 'NativeHeld v1.4.0 (USB LampArray, macro playback disabled)', 'crc': 0x0F7EA785,
          'from_crcs': (0xAC97B4FA,)},
 }
 

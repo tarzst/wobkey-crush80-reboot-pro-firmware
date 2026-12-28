@@ -1,4 +1,4 @@
-"""Exercise preview.2 via the OEM EP0 SETUP/DATA/STATUS loop."""
+"""Exercise v1.4.0 via the OEM EP0 SETUP/DATA/STATUS loop."""
 import shutil
 import struct
 import unittest
@@ -6,7 +6,7 @@ import zlib
 
 from test_perkey import FRAME, PROBE, RELEASE, STAMP, TOKEN, Wired, ack, configure, packet
 from build_perkey import OUTPUT_SHA256 as PREVIEW, verify
-from lamparray import ART, OUTPUT_SHA256, candidate, descriptor, verify as verify_preview2
+from lamparray import ART, OUTPUT_SHA256, candidate, descriptor, verify as verify_release
 from test_firmware import load_tool
 from rc2emu.coldstart import Live
 from rc2emu.machine import GP, Machine
@@ -100,7 +100,7 @@ def report_sizes(data):
 class LampArrayTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.image = verify_preview2()
+        cls.image = verify_release()
 
     @unittest.skipUnless(shutil.which('riscv64-unknown-elf-gcc'), 'requires RISC-V GCC')
     def test_source_matches_installed_image(self):

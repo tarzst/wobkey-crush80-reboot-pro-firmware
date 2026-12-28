@@ -1,16 +1,21 @@
-# WOBKEY Crush 80 Reboot Pro RGB — macOS/VIA firmware patches
+# WOBKEY Crush 80 Reboot Pro RGB — NativeHeld firmware
 
 [Русский](README.ru.md)
 
 Reproducible patches for the **WOBKEY Crush 80 Reboot Pro RGB**, based on
 official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 
-**[Windows Dynamic Lighting + SignalRGB · v1.4.0-preview.2](docs/DYNAMIC-LIGHTING.md)**
-lets Windows 11 control the keyboard directly over USB. The SignalRGB plugin
-is optional. Upgrade from [preview.1](docs/PER-KEY-RGB.md) only.
-**Preview.2 disables VIA macro playback. Every OTA resets settings.**
-See the preview guide for installation, lighting controls and rollback.
-The instructions below cover the stable release.
+**[Download NativeHeld v1.4.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.0)** ·
+[Install, switch controllers and roll back](docs/DYNAMIC-LIGHTING.md)
+
+Windows 11 can control 92 LED addresses over USB directly from **Settings →
+Personalization → Dynamic Lighting**. For SignalRGB, use the included plugin.
+The onboard Fn effects remain available.
+
+> **VIA macro playback is disabled in v1.4.0.** If you rely on it, use
+> [preview.1 with SignalRGB](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.0-preview.1)
+> or v1.3.4. Every flash resets settings. **Already on preview.2 (`0f7ea785`)?**
+> The firmware is identical. Skip flashing.
 
 [**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
 fixes a race that could lose a key release during overlapping presses on
@@ -54,9 +59,8 @@ control the resulting keys:
 - Hardware watchdog (`0x8014014C = 0x0B700000` ~4.0 s, `0x80140142 = 0x80`) is
   enabled and serviced on each main-loop pass.
 - Cycling through several RGB effects while holding Fn schedules one save on release.
-- VIA keymap, encoder, RGB and 16 macro slots are supported. The replacement
-  handler fixes the final macro-buffer read used by usevia.app and preserves
-  macro byte 511.
+- VIA keymap, encoder, RGB and storage for 16 macros are supported.
+  You can edit and export macros in v1.4.0, but assigned macros do not play.
 
 Examples from the tested Mac layout include Shift+GUI+5, Ctrl+GUI+Q, GUI+Q,
 Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
@@ -65,24 +69,32 @@ Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
 
 | Release | Scope |
 |---|---|
-| [NativeHeld v1.3.4](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4) | Current version: key release, wireless pairing, RGB and factory Fn fixes, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
+| [NativeHeld v1.4.0](docs/DYNAMIC-LIGHTING.md) | Windows Dynamic Lighting and SignalRGB over USB, plus the v1.3.4 fixes. No VIA macro playback. |
+| [v1.4.0-preview.1](docs/PER-KEY-RGB.md) | SignalRGB and VIA macro playback. Required intermediate step for v1.4.0. |
+| [NativeHeld v1.3.4](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4) | VIA macro playback, key release, wireless pairing, RGB and factory Fn fixes, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Earlier preview: macOS layers, transparent Fn-layer keys, held `QK_MODS` and replacement VIA/macro handling. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Earlier macOS layer/F-row fix. Retains the OEM VIA handler; does not add native `QK_MODS` or `KC_TRNS`. |
 
-The NativeHeld release includes the flashable `.bin`, reference payload `.elf`,
-`manifest.json` and `SHA256SUMS`. **The ELF is for inspection, not flashing.**
+The v1.4.0 ZIP includes the flasher, plugin, upgrade and rollback images,
+reference ELFs, manifests and checksums. **Flash only `.bin` files.**
 GitHub's source archives include the patch sources, build tools, tests and docs.
 The original vendor firmware remains proprietary; these are sources for the
 patch and replacement components, not the manufacturer's full firmware source.
 
-## Install NativeHeld v1.3.4 over wired USB
+## Install NativeHeld v1.4.0 over wired USB
+
+Back up your settings and check the device CRC with `python3 tools/crush80.py info`.
+Follow the [installation guide](docs/DYNAMIC-LIGHTING.md#install) in order:
+**v1.3.4 → v1.4.0-preview.1 → v1.4.0**. Verify each step before proceeding.
+If you are on an earlier supported firmware, start with v1.3.4 below.
+
+### Install v1.3.4 from an earlier supported firmware
 
 1. Export the VIA layout and macros, and record RGB settings. **OTA resets settings.**
-2. Download and extract the source archive from the NativeHeld release, or clone
-   its tag:
+2. Use the extracted v1.4.0 ZIP or clone its tag:
 
    ```bash
-   git clone --branch v1.3.4 --depth 1 \
+   git clone --branch v1.4.0 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -103,7 +115,8 @@ The flasher checks the exact image hash and permitted source CRC, waits for
 OTA success, then verifies CRC **94381247** on a fresh connection. It refuses
 unknown target images and unlisted source versions. See the
 [transition policy and hardware-testing limits](docs/NATIVEHELD.md#flasher-policy).
-Restore your settings after the update and check your bindings after reconnecting.
+Continue to the [v1.4.0 guide](docs/DYNAMIC-LIGHTING.md#install) or stop here.
+Restore settings after the final update and check your bindings.
 In [usevia.app](https://usevia.app/), load [`via/Crush80-RGB-USB.json`](via/Crush80-RGB-USB.json)
 for wired USB (`0x320F:0x5055`) or [`via/Crush80-RGB-2.4G.json`](via/Crush80-RGB-2.4G.json)
 for the 2.4 GHz receiver (`0x320F:0x5088`) on the **DESIGN** tab (`Use V2 definitions (deprecated)` **OFF**).
@@ -115,11 +128,16 @@ python3 tools/crush80.py dry-run \
   firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin
 ```
 
-Rollback targets are official 0108, RC2 and v1.3.3.
+From v1.3.4 you can roll back to official 0108, RC2 or v1.3.3.
+From v1.4.0 [roll back to preview.1 first](docs/DYNAMIC-LIGHTING.md#rollback).
 Software rollback requires a working OTA interface; recovery is not guaranteed
 if the application stops enumerating.
 
 ## Validation and known limitations
+
+Windows 11 detected the v1.4.0 firmware as a LampArray and controlled the
+lighting on one board. SignalRGB presets and desktop capture were tested
+on preview.1. See [lighting limits](docs/DYNAMIC-LIGHTING.md#verification-and-limits).
 
 The owner reported responsive simultaneous key presses over wireless on
 v1.3.4, with no perceptible increase in latency. USB typing was checked on
@@ -140,7 +158,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 | Image | SHA-256 | OTA CRC |
 |---|---|---|
-| [LampArray v1.4.0-preview.2](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.2.bin) | `02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e` | `0f7ea785` |
+| [LampArray v1.4.0](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0.bin) | `02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e` | `0f7ea785` |
 | [SignalRGB v1.4.0-preview.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0-preview.1.bin) | `f69774642c196a2479f4e62a1304d2fdb23d74f10f6ca3e4a0912eadc6ebadea` | `ac97b4fa` |
 | [NativeHeld v1.3.4 (2026-12-28)](firmware/patched/Crush80-RGB-0108-NativeHeld-20261228.bin) | `21adda8ce3c2e8affb2322f95d2e54e25b34361332e183d757dca9d6237811bf` | `94381247` |
 | [NativeHeld v1.3.3 (2026-12-18)](firmware/patched/Crush80-RGB-0108-NativeHeld-PairHold-20261218.bin) | `4ac22516b72b93a33252f7a7e2e1c72a115c635e93e0192b70eac9d2d0fdc95f` | `2e715951` |
@@ -154,11 +172,14 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 ## Reproduce and test
 
-Compile NativeHeld from its C/assembly sources with the reference RISC-V GCC
-toolchain:
+Verify v1.4.0 offline with `python3 src/lamparray.py --verify`.
+To compile the v1.3.4 base and both overlays with the reference RISC-V GCC
+toolchain on `PATH`:
 
 ```bash
-python3 src/build_nativeheld.py --cc /path/to/riscv64-unknown-elf-gcc
+python3 src/build_nativeheld.py
+python3 src/build_perkey.py
+python3 src/lamparray.py
 ```
 
 The builder requires the exact tested section hashes and final image hash.
