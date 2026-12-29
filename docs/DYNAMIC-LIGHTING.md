@@ -1,4 +1,4 @@
-# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.1
+# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.2
 
 [Русский](DYNAMIC-LIGHTING.ru.md) · [Install](#install) · [Switch controllers](#switch-controllers) · [Rollback](#rollback)
 
@@ -7,6 +7,11 @@ The keyboard exposes **109 USB HID LampArray addresses**: 92 in the key
 field, six on each side and five in the logo.
 Windows needs no plugin or vendor utility. You can also use SignalRGB
 or the keyboard's built-in Fn effects.
+
+**v1.5.2 fixes animation freezes.** If Rainbow or SignalRGB via Windows stops
+after a few frames while typing still works, upgrade from v1.5.1. The firmware
+now accepts up to 22 LEDs per LampMultiUpdate report. A full 109-LED frame
+fits in five reports instead of 14. Keep your existing SignalRGB settings.
 
 **Windows lighting groups:** Apps can call `LampArray.GetIndicesForPurposes`
 with a [LampPurposes flag](https://learn.microsoft.com/en-us/uwp/api/windows.devices.lights.lamppurposes).
@@ -17,7 +22,7 @@ still applies one effect to the device.
 
 **SignalRGB on Windows 11:** We recommend [Windows Dynamic Lighting](#signalrgb-via-windows-dynamic-lighting).
 It works without `Crush80.js`. The [direct USB plugin](#direct-usb-plugin)
-is optional. You can switch between these modes on v1.5.1 without flashing.
+is optional. You can switch between these modes on v1.5.2 without flashing.
 Both modes use HID collections separate from VIA, so you can leave VIA open
 during normal use.
 
@@ -30,7 +35,7 @@ during normal use.
 
 ## Install
 
-Use the extracted `Crush80-NativeHeld-v1.5.1.zip` throughout, including
+Use the extracted `Crush80-NativeHeld-v1.5.2.zip` throughout, including
 rollback. It includes all intermediate images. Start at your current CRC.
 
 1. Export your VIA layout and macros and note the RGB settings. Close VIA
@@ -41,7 +46,7 @@ rollback. It includes all intermediate images. Start at your current CRC.
    if needed. From the archive root:
 
    ```sh
-   python3 src/lamp_purposes.py --verify
+   python3 src/lamp_fast.py --verify
    python3 tools/crush80.py info
    ```
 
@@ -49,7 +54,8 @@ rollback. It includes all intermediate images. Start at your current CRC.
 
    | CRC | Installed firmware | Next step |
    |---|---|---|
-   | `d9059e31` | v1.5.1 | Skip flashing. [Choose a controller](#switch-controllers). |
+   | `89c29ded` | v1.5.2 | Skip flashing. [Choose a controller](#switch-controllers). |
+   | `d9059e31` | v1.5.1 | Go to step 7. |
    | `fd280b1b` | v1.5.0 | Go to step 6. |
    | `29740187` | v1.4.1 | Go to step 5. |
    | `0f7ea785` | v1.4.0 or preview.2 | Skip to step 4. |
@@ -81,7 +87,13 @@ rollback. It includes all intermediate images. Start at your current CRC.
    python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.1.bin --yes
    ```
 
-7. Confirm `d9059e31` with `info`, then restore settings in VIA. For **any** step,
+7. Only after `info` confirms `d9059e31`, install v1.5.2:
+
+   ```sh
+   python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.2.bin --yes
+   ```
+
+8. Confirm `89c29ded` with `info`, then restore settings in VIA. For **any** step,
    if OTA succeeds but the device disconnects during reboot, reconnect and
    run `info` again. Do not repeat a flash on a verification timeout.
 
@@ -147,7 +159,14 @@ not change the Windows setting. Close both apps before flashing firmware.
 ## Rollback
 
 Back up again, close both apps and disable Dynamic Lighting for the board.
-Confirm `d9059e31` with `info`. Use the **v1.5.1 flasher**:
+Confirm `89c29ded` with `info`. Use the **v1.5.2 flasher**:
+
+```sh
+python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.1.bin --yes
+```
+
+Verify `d9059e31`. If staying on v1.5.1, restore your settings. Fast
+animations may freeze again. To continue from `d9059e31` to v1.5.0:
 
 ```sh
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin --yes
@@ -182,6 +201,14 @@ before restoring. Downgrades were checked offline only.
 
 ## Verification and limits
 
+- On one wired keyboard running v1.5.2, Windows reported 109 lamps and a
+  minimum interval of 33.333 ms. The owner reported that animations ran
+  without freezing and looked smoother. Actual frame rate and Windows
+  batch size were not measured. The board received this image from an
+  intermediate test build. The v1.5.1 ↔ v1.5.2 update paths were checked offline.
+- `src/lamp_fast.S` expands Feature 10 to 135 bytes. In the emulator, a
+  full frame in ascending LED order took 95 USB control events versus 126
+  on v1.5.1. The direct C8 v3 protocol and the plugin remain unchanged.
 - On one wired board upgraded directly from v1.5.0 to v1.5.1, Windows
   returned 109 Control, 12 Accent and 5 Branding indices. A foreground
   app set the board blue, then the strips green and the logo red using
@@ -215,14 +242,14 @@ before restoring. Downgrades were checked offline only.
   collection (FF38:0080, report 13) with C8 v3. Six 64-byte OUT reports
   carry three color planes padded to 112 bytes each. Replies
   use EP3; VIA stays on interface 1 (EP6 OUT, EP4 IN).
-  The [manifest](../firmware/nativeheld/manifest-lamp-purposes.json)
+  The [manifest](../firmware/nativeheld/manifest-lamp-fast.json)
   identifies the exact firmware, overlay, plugin and artwork.
-- `--verify` reconstructs v1.5.1 from the packaged ELFs. To build
-  v1.5.1 from its assembly source and run the tests, use
+- `--verify` reconstructs v1.5.2 from the packaged ELFs. To build
+  v1.5.2 from its assembly source and run the tests, use
   `riscv64-unknown-elf-gcc` (tested with GCC 14.2) and QuickJS or Node 22:
 
   ```sh
-  python3 src/lamp_purposes.py
+  python3 src/lamp_fast.py
   python3 -B -m unittest discover -s tests -v
   ```
 

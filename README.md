@@ -5,7 +5,7 @@
 Reproducible patches for the **WOBKEY Crush 80 Reboot Pro RGB**, based on
 official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 
-**[Download NativeHeld v1.5.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.1)** ·
+**[Download NativeHeld v1.5.2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.2)** ·
 [Install, switch controllers and roll back](docs/DYNAMIC-LIGHTING.md)
 
 **Full Board RGB:** Control all 109 LED addresses over USB, including the
@@ -19,14 +19,14 @@ priority under **Background light control**.
 The optional [direct USB plugin](docs/DYNAMIC-LIGHTING.md#direct-usb-plugin)
 adds **LED Check** and **Performance Mode**. Switch modes without reflashing.
 
-**New in v1.5.1:** Windows apps can select the side strips (**Accent**) and
-logo (**Branding**) separately. **Control** still covers the entire keyboard.
-Windows Settings continues to offer a single effect for the device.
+**New in v1.5.2:** Fixes a freeze that could stop Rainbow and other fast
+animations after a few frames. Windows can update all 109 LEDs in five
+LampArray reports instead of 14. The optional USB plugin is unchanged.
 
-> **VIA macro playback is disabled in v1.5.1.** If you rely on it, use
+> **VIA macro playback is disabled in v1.5.2.** If you rely on it, use
 > [preview.1 with SignalRGB](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.0-preview.1)
-> or v1.3.4. Every flash resets settings. **Already on v1.5.0
-> (`fd280b1b`)?** Install v1.5.1 directly.
+> or v1.3.4. Every flash resets settings. **Already on v1.5.1
+> (`d9059e31`)?** Install v1.5.2 directly.
 
 [**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
 fixes a race that could lose a key release during overlapping presses on
@@ -71,7 +71,7 @@ control the resulting keys:
   enabled and serviced on each main-loop pass.
 - Cycling through several RGB effects while holding Fn schedules one save on release.
 - VIA keymap, encoder, RGB and storage for 16 macros are supported.
-  You can edit and export macros in v1.5.1, but assigned macros do not play.
+  You can edit and export macros in v1.5.2, but assigned macros do not play.
 
 Examples from the tested Mac layout include Shift+GUI+5, Ctrl+GUI+Q, GUI+Q,
 Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
@@ -80,34 +80,35 @@ Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
 
 | Release | Scope |
 |---|---|
-| [NativeHeld v1.5.1](docs/DYNAMIC-LIGHTING.md) | Windows lighting groups for the side strips and logo. SignalRGB via Windows or the optional USB plugin. No VIA macro playback. |
+| [NativeHeld v1.5.2](docs/DYNAMIC-LIGHTING.md) | Fixes animation freezes in Windows Dynamic Lighting. No VIA macro playback. |
+| [NativeHeld v1.5.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.1) | Windows lighting groups for the side strips and logo. SignalRGB via Windows or the optional USB plugin. No VIA macro playback. |
 | [NativeHeld v1.5.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.0) | Full Board RGB. Required before installing v1.5.1. |
-| [NativeHeld v1.4.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.1) | Key field only. Required intermediate step for v1.5.1. |
+| [NativeHeld v1.4.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.1) | Key field only. Required intermediate step for v1.5.2. |
 | [v1.4.0-preview.1](docs/PER-KEY-RGB.md) | SignalRGB and VIA macro playback. Required intermediate step for v1.4.0. |
 | [NativeHeld v1.3.4](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4) | VIA macro playback, key release, wireless pairing, RGB and factory Fn fixes, QMK/VIA layers, Tap-Hold, Caps Word, held `QK_MODS` and hardware watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Earlier preview: macOS layers, transparent Fn-layer keys, held `QK_MODS` and replacement VIA/macro handling. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Earlier macOS layer/F-row fix. Retains the OEM VIA handler; does not add native `QK_MODS` or `KC_TRNS`. |
 
-The v1.5.1 ZIP includes the flasher, all three plugin versions, upgrade and rollback images,
+The v1.5.2 ZIP includes the flasher, all three plugin versions, upgrade and rollback images,
 reference ELFs, manifests and checksums. **Flash only `.bin` files.**
 GitHub's source archives include the patch sources, build tools, tests and docs.
 The original vendor firmware remains proprietary; these are sources for the
 patch and replacement components, not the manufacturer's full firmware source.
 
-## Install NativeHeld v1.5.1 over wired USB
+## Install NativeHeld v1.5.2 over wired USB
 
 Back up your settings and check the device CRC with `python3 tools/crush80.py info`.
 Follow the [installation guide](docs/DYNAMIC-LIGHTING.md#install) in order:
-**v1.3.4 → v1.4.0-preview.1 → v1.4.0 → v1.4.1 → v1.5.0 → v1.5.1**. Verify each step before proceeding.
+**v1.3.4 → v1.4.0-preview.1 → v1.4.0 → v1.4.1 → v1.5.0 → v1.5.1 → v1.5.2**. Verify each step before proceeding.
 If you are on an earlier supported firmware, start with v1.3.4 below.
 
 ### Install v1.3.4 from an earlier supported firmware
 
 1. Export the VIA layout and macros, and record RGB settings. **OTA resets settings.**
-2. Use the extracted v1.5.1 ZIP or clone its tag:
+2. Use the extracted v1.5.2 ZIP or clone its tag:
 
    ```bash
-   git clone --branch v1.5.1 --depth 1 \
+   git clone --branch v1.5.2 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -128,7 +129,7 @@ The flasher checks the exact image hash and permitted source CRC, waits for
 OTA success, then verifies CRC **94381247** on a fresh connection. It refuses
 unknown target images and unlisted source versions. See the
 [transition policy and hardware-testing limits](docs/NATIVEHELD.md#flasher-policy).
-Continue to the [v1.5.1 guide](docs/DYNAMIC-LIGHTING.md#install) or stop here.
+Continue to the [v1.5.2 guide](docs/DYNAMIC-LIGHTING.md#install) or stop here.
 Restore settings after the final update and check your bindings.
 In [usevia.app](https://usevia.app/), load [`via/Crush80-RGB-USB.json`](via/Crush80-RGB-USB.json)
 for wired USB (`0x320F:0x5055`) or [`via/Crush80-RGB-2.4G.json`](via/Crush80-RGB-2.4G.json)
@@ -142,11 +143,15 @@ python3 tools/crush80.py dry-run \
 ```
 
 From v1.3.4 you can roll back to official 0108, RC2 or v1.3.3.
-From v1.5.1 [roll back via v1.5.0, v1.4.1, v1.4.0 and preview.1](docs/DYNAMIC-LIGHTING.md#rollback).
+From v1.5.2 [roll back via v1.5.1, v1.5.0, v1.4.1, v1.4.0 and preview.1](docs/DYNAMIC-LIGHTING.md#rollback).
 Software rollback requires a working OTA interface; recovery is not guaranteed
 if the application stops enumerating.
 
 ## Validation and known limitations
+
+On one wired keyboard running v1.5.2, animations continued without the
+previous freeze. Windows reported a 33.333 ms minimum update interval.
+Physical refresh rate was not measured.
 
 On v1.5.1, SignalRGB 2.5.86 ran **Screen Ambience** through Windows Dynamic
 Lighting across the keys, both strips and logo with no custom plugin installed.
@@ -175,6 +180,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 | Image | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.5.2](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.2.bin) | `7fb45d7264a5252e48fd61126478119b9b5dce5a272ca6ff30bdf3292df1641a` | `89c29ded` |
 | [NativeHeld v1.5.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.1.bin) | `3fadcedf7ce3c33ed1bf59a3e9c28bb25797de0e44c3af9f2546ee06211fdc05` | `d9059e31` |
 | [NativeHeld v1.5.0](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin) | `85b401b26160960bb445f539f724485e6364180a3d7dc455e58e53fcfda10b9f` | `fd280b1b` |
 | [NativeHeld v1.4.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin) | `01a12c2b856abe08be0db95afb7e6b9f65f2e458fca0d260f259df418b62c622` | `29740187` |
@@ -192,7 +198,7 @@ Full details: [NativeHeld behavior, build and validation](docs/NATIVEHELD.md).
 
 ## Reproduce and test
 
-Verify v1.5.1 offline with `python3 src/lamp_purposes.py --verify`.
+Verify v1.5.2 offline with `python3 src/lamp_fast.py --verify`.
 To compile the v1.3.4 base and all lighting overlays with the reference RISC-V GCC
 toolchain on `PATH`:
 
@@ -203,6 +209,7 @@ python3 src/lamparray.py
 python3 src/c8usb.py
 python3 src/fullboard.py
 python3 src/lamp_purposes.py
+python3 src/lamp_fast.py
 ```
 
 The builder requires the exact tested section hashes and final image hash.

@@ -37,7 +37,7 @@ SLOTS = {
 }
 
 
-def descriptor():
+def descriptor(slots=8):
     """HID Lighting and Illumination page, six logical feature collections."""
     data = bytearray.fromhex('05 59 09 01 a1 01 15 00')
 
@@ -46,7 +46,7 @@ def descriptor():
         for bits, count, usages, *limit in fields:
             for code in usages:
                 data.extend([9, code])
-            # 8 update slots; AutonomousMode is a boolean in a byte.
+            # LampCount sets the batch capacity; AutonomousMode is a boolean.
             if limit:
                 data.extend([0x25, limit[0]])
             else:
@@ -61,7 +61,8 @@ def descriptor():
     report(8, 0x20, lamp)
     report(9, 0x22, lamp, (32, 5, [0x23, 0x24, 0x25, 0x27, 0x26]),
            (8, 6, range(0x28, 0x2e)))
-    report(10, 0x50, (8, 2, [3, 0x55], 8), (16, 8, [0x21]), (8, 32, channels * 8))
+    report(10, 0x50, (8, 2, [3, 0x55], slots), (16, slots, [0x21]),
+           (8, 4 * slots, channels * slots))
     report(11, 0x60, (8, 1, [0x55]), (16, 2, [0x61, 0x62]), (8, 4, channels))
     report(12, 0x70, (8, 1, [0x71], 1))
     data.append(0xc0)
@@ -77,9 +78,9 @@ def compact_keys(image):
     return struct.pack('<22H', *(table[i] - 0x2000d000 for i in keys))
 
 
-def interface(original):
+def interface(original, slots=8):
     # Interface 2, containing the OTA collection, remains byte-identical.
-    return original[0x1c974:0x1c974+37] + descriptor()
+    return original[0x1c974:0x1c974+37] + descriptor(slots)
 
 
 def compile_overlay(original, compiler='riscv64-unknown-elf-gcc'):

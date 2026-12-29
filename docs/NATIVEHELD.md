@@ -1,7 +1,7 @@
-# NativeHeld — 2026-12-30 (`v1.5.1`)
+# NativeHeld — 2026-12-30 (`v1.5.2`)
 
 For [Windows Dynamic Lighting and SignalRGB](DYNAMIC-LIGHTING.md), use
-v1.5.1 (`d9059e31`). On Windows 11, SignalRGB can use the standard
+v1.5.2 (`89c29ded`). On Windows 11, SignalRGB can use the standard
 LampArray interface without a custom plugin. The optional
 `signalrgb/fullboard/Crush80.js` plugin uses C8 v3 directly. All 109 LED
 addresses retain Control. The Feature 9 handler also sets Accent on the
@@ -9,6 +9,14 @@ side strips and Branding on the logo. LampArray, C8 v3 and VIA
 use separate HID collections. The firmware builds on the v1.3.4
 runtime below through [preview.1](PER-KEY-RGB.md). The LampArray overlay
 replaces VIA macro playback; storage and editing remain available.
+
+v1.5.2 addresses stalled animations over LampArray. Feature 10 accepts up
+to 22 lamps per 135-byte report. A dense 109-lamp frame fits in five
+transfers. The 8-byte control FIFO needs 95 setup/data/status events,
+down from 126 on v1.5.1. The firmware still advertises 33,333 µs.
+`src/lamp_fast.S` stages the report in `[0x82801, 0x82888)` and validates
+IDs before applying colors. `python3 src/lamp_fast.py --verify` reconstructs
+the tested image offline.
 
 This document covers the hardware-tested NativeHeld application images for the
 WOBKEY Crush 80 Reboot Pro RGB, based on official USB release 0108. They add

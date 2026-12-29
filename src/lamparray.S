@@ -15,6 +15,10 @@
 #ifndef LAMP_COUNT
 #define LAMP_COUNT 92
 #endif
+#ifndef MULTI_SLOTS
+#define MULTI_SLOTS 8
+#endif
+#define MULTI_BYTES (3+6*MULTI_SLOTS)
 
     .section .dispatch,"ax"
     j route_key
@@ -89,17 +93,26 @@ binding:
     .byte 57,57,4,22,7,9,10,11,13,14,15,51,52,0,40
     .byte 225,29,27,6,25,5,17,16,54,55,56,229,82
     .byte 224,227,226,44,44,44,230,0,101,228,80,81,79
+#ifdef LARGE_SET
+    .section .array_info,"a"
+#endif
 array_info:
     .byte 7
     .short LAMP_COUNT
     .word 361950, 114300, 25000, 1, 33333
+#ifdef LARGE_SET
+    .section .lamp_info,"a"
+#endif
 lamp_info:
     .byte 9
     .short 0
     .word 0, 0, 0, 33333, 1
     .byte 255, 255, 255, 255, 1, 0
+#ifdef LARGE_SET
+    .section .reports,"ax"
+#endif
 lengths:
-    .byte 23, 3, 29, 51, 10, 2
+    .byte 23, 3, 29, MULTI_BYTES, 10, 2
 
     .section .pending,"ax"
     /* Macro phase is part of the SET buffer; only test pending tap/hold. */
@@ -143,17 +156,25 @@ ignore:
      * (or -1 for a list). All data comes from completed SET reports. */
 multi:
     lbu a2, 1(t0)
-    li a5, 8
+    li a5, MULTI_SLOTS
     bltu a5, a2, bad_update
     lbu a3, 2(t0)
     addi a1, t0, 3
     mv a4, a1
     mv a5, a2
     li a6, LAMP_COUNT
+#ifdef LARGE_SET
+    li t3, -1
+#endif
 validate:
     beqz a5, valid
     lhu a0, 0(a4)
     bgeu a0, a6, bad_update
+#ifdef LARGE_SET
+    /* An ID above the running maximum cannot be a duplicate. Keep the
+     * full prefix scan for sparse updates supplied in arbitrary order. */
+    blt t3, a0, highest
+#endif
     mv a7, a1
 unique:
     beq a7, a4, checked
@@ -161,6 +182,10 @@ unique:
     beq t2, a0, bad_update
     addi a7, a7, 2
     j unique
+#ifdef LARGE_SET
+highest:
+    mv t3, a0
+#endif
 checked:
     addi a4, a4, 2
     addi a5, a5, -1
@@ -392,9 +417,9 @@ set:
     lbu a1, %lo(lengths)(a1)
     lhu a2, 6(a5)
     /* Accept either the exact wire size or a full HID feature buffer.
-     * Consume all padding before acting. Never buffer more than 19+32. */
+     * Consume all padding before acting. */
     beq a1, a2, 1f
-    li a1, 51
+    li a1, MULTI_BYTES
     bne a1, a2, stall
 1:
     beqz a4, stall
@@ -406,6 +431,19 @@ set:
 data:
     lbu a3, received(gp)
     bgeu a3, a2, stall
+#ifdef LARGE_SET
+    /* Dedicated transient SET bytes. The OEM startup clears static DLM
+     * through 0x827ff; SP starts at 0xa0000. Keep the ID list aligned.
+     * The received counter still invalidates interrupted transfers. */
+    li t0, 0x82801
+    addi t1, t0, 3+2*MULTI_SLOTS
+    add a0, t0, a3
+    li a1, 8
+read:
+    lbu a5, -2047(a6)
+    sb a5, 0(a0)
+    addi a0, a0, 1
+#else
     addi t0, gp, head
     addi t1, gp, tail
     li a1, 8
@@ -416,6 +454,7 @@ read:
     addi a0, a0, tail-head-19
 1:  lbu a5, -2047(a6)
     sb a5, 0(a0)
+#endif
     addi a3, a3, 1
     addi a1, a1, -1
     beq a3, a2, 2f

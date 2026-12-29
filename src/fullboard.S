@@ -49,7 +49,11 @@ logo_copy:
     bne t3, t5, 1b
     jr t2
 
+#ifdef LARGE_SET
+    .section .pixels,"ax"
+#else
     .section .reports,"ax"
+#endif
     /* Provisional order: six LEDs on each edge, then the badge between
      * the navigation cluster and arrows. Preserve all key coordinates.
      * No keyboard usage binding for the non-key LEDs. */
@@ -57,6 +61,7 @@ extra_xy:
     .byte 1,2, 1,6, 1,10, 1,14, 1,18, 1,22
     .byte 75,2, 75,6, 75,10, 75,14, 75,18, 75,22
     .byte 74,16, 72,16, 70,16, 68,16, 66,16
+    .section .reports,"ax"
 extra_attributes:
     addi a0, a3, -92
     slli a0, a0, 1

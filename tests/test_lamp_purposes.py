@@ -8,6 +8,7 @@ from test_firmware import load_tool
 from test_lamparray import multi
 import fullboard
 import lamp_purposes
+import lamp_fast
 
 
 def purposes(report):
@@ -30,11 +31,11 @@ class PurposeTests(unittest.TestCase):
         release = tool.reject_unsafe_image(fullboard.verify())
         digest = tool.reject_unsafe_image(self.image)
         self.assertEqual(digest, lamp_purposes.OUTPUT_SHA256)
-        self.assertEqual(tool.APPROVED_FLASH_IMAGES[digest]['from_crcs'], (0xfd280b1b,))
+        self.assertEqual(tool.APPROVED_FLASH_IMAGES[digest]['from_crcs'], (0xfd280b1b, 0x89c29ded))
         tool.validate_flash_transition(digest, 0xfd280b1b)
         tool.validate_flash_transition(release, 0xd9059e31)
         for other in tool.APPROVED_FLASH_IMAGES:
-            if other != release:
+            if other not in (release, lamp_fast.OUTPUT_SHA256):
                 with self.assertRaises(RuntimeError):
                     tool.validate_flash_transition(other, 0xd9059e31)
 

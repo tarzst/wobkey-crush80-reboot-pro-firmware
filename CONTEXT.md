@@ -806,3 +806,55 @@ LEDs and N/A for plugin, CRC, source and FPS. The owner confirmed Screen
 Ambience on the keys, both strips and logo. No physical timing comparison
 was made. Recommend this path on Windows 11; keep C8 v3 as an optional
 direct USB path for LED Check and Performance Mode.
+
+### 2026-12-30 — LampArray throughput experiment, offline
+
+Windows and plugin-free SignalRGB animations stalled on v1.5.1. The owner
+confirmed both working on the separate 66,667 µs candidate (`309c33fa`).
+Keep that image available for rollback. The WinRT wave ran at 60 ms per
+call and stalled at ~48 ms on v1.5.1. Actual Windows USB requests were
+not captured. There is no measured hardware frame rate for this experiment.
+
+`python3 -B src/lamp_fast.py` builds the 33,333 µs test image `89c29ded`
+(SHA-256 `7fb45d7264a5252e48fd61126478119b9b5dce5a272ca6ff30bdf3292df1641a`).
+Feature 10 carries up to 22 RGBI updates in 135 bytes. For a dense frame
+the host can send 5 SET requests instead of 14, including the partial
+21-lamp final batch. The OEM 8-byte FIFO still needs 95 setup/data/status
+events versus 126. The ascending-ID fast path skips redundant comparisons
+while arbitrary order and duplicate checks remain supported. Original
+Feature 7 and 9 metadata matches v1.5.1. Control, Accent, Branding, VIA,
+OTA, and the C8 v3 plugin protocol are retained.
+
+The SET buffer occupies DLM `[0x82801,0x82888)` after the OEM static area
+ending at `0x82800`; initial SP is `0xa0000`. Its bytes are consumed only
+after the complete transfer. No other CPU users appeared in the startup
+and workload traces. The emulator cannot rule out hardware DMA conflicts.
+The OEM startup, protected regions and USB interfaces 0–2 are unchanged.
+
+Offline: 100 frames with sequential, shuffled and descending IDs reached
+the expected GRB output with 500 VIA replies and 100 key presses. Four
+initial DLM fills reached READY. An ordered frame used 18,180 emulated
+EP0 handler instructions vs 24,643; a separate run feeding queued events
+through the main loop took ~61k vs ~81k instructions per frame. Neither
+models host scheduling. Windows recognition of the larger Feature report,
+batch size actually used, and sustained animation still require a board.
+Only `309c33fa` ↔ `89c29ded` is allowed for the new test pair.
+
+### 2026-12-30 — 22-slot candidate installed
+
+After explicit owner approval, backed up the current settings and flashed
+`89c29ded` once over wired USB from `309c33fa`. The keyboard acknowledged
+the OTA. USB/IP detached during the reboot, so two new attachments verified
+the CRC and the 33,333 µs Feature 7 value. Restored VIA macros, keymap and
+RGB; two complete readbacks matched the backup. Windows reported ten
+healthy HID collections and WinRT returned 109 Control, 12 Accent, 5
+Branding and a minimum interval of 33.333 ms. The owner reported that
+animations ran without freezing and appeared smoother. No physical refresh
+rate measurement or separate timing results for each application.
+
+### 2026-12-30 — NativeHeld v1.5.2
+
+Packaged the hardware-tested `89c29ded` image and its original ELF as
+v1.5.2. The public flasher permits v1.5.1 (`d9059e31`) ↔ v1.5.2 and
+excludes the intermediate 15 Hz build. Both release transitions were
+checked offline. The optional SignalRGB plugin is unchanged.
