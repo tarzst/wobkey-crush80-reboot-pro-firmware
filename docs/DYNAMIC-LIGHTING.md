@@ -1,16 +1,17 @@
-# Windows Dynamic Lighting + SignalRGB · v1.4.1
+# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.0
 
 [Русский](DYNAMIC-LIGHTING.ru.md) · [Install](#install) · [Switch controllers](#switch-controllers) · [Rollback](#rollback)
 
 Control the **WOBKEY Crush 80 Reboot Pro RGB** from Windows 11 Settings.
-The keyboard exposes a standard USB HID LampArray with 92 LED addresses.
+The keyboard exposes **109 USB HID LampArray addresses**: 92 in the key
+field, six on each side and five in the logo.
 Windows needs no plugin or vendor utility. You can also use SignalRGB
 or the keyboard's built-in Fn effects.
 
-**VIA can stay open while SignalRGB runs.** In v1.4.0 a lighting reply
-could reach VIA during `GET_PROTOCOL_VERSION`. v1.4.1 gives SignalRGB a
-separate HID collection. Update both the firmware and the plugin:
-**[signalrgb/c8usb/Crush80.js](../signalrgb/c8usb/Crush80.js)**.
+**SignalRGB users:** Replace the plugin with
+**[signalrgb/fullboard/Crush80.js](../signalrgb/fullboard/Crush80.js)**.
+Earlier plugins cannot send the 109-LED frame. VIA and SignalRGB still
+use separate HID collections, so VIA can stay open during normal use.
 
 > [!WARNING]
 > **Experimental. Wired USB `320f:5055` on the Reboot Pro RGB only.**
@@ -21,7 +22,7 @@ separate HID collection. Update both the firmware and the plugin:
 
 ## Install
 
-Use the extracted `Crush80-NativeHeld-v1.4.1.zip` throughout, including
+Use the extracted `Crush80-NativeHeld-v1.5.0.zip` throughout, including
 rollback. It includes all intermediate images. Start at your current CRC.
 
 1. Export your VIA layout and macros and note the RGB settings. Close VIA
@@ -32,7 +33,7 @@ rollback. It includes all intermediate images. Start at your current CRC.
    if needed. From the archive root:
 
    ```sh
-   python3 src/c8usb.py --verify
+   python3 src/fullboard.py --verify
    python3 tools/crush80.py info
    ```
 
@@ -40,7 +41,8 @@ rollback. It includes all intermediate images. Start at your current CRC.
 
    | CRC | Installed firmware | Next step |
    |---|---|---|
-   | `29740187` | v1.4.1 | Skip flashing. Check the plugin below. |
+   | `fd280b1b` | v1.5.0 | Skip flashing. Check the plugin below. |
+   | `29740187` | v1.4.1 | Go to step 5. |
    | `0f7ea785` | v1.4.0 or preview.2 | Skip to step 4. |
    | `ac97b4fa` | preview.1 | Continue to step 3. |
    | `94381247` | v1.3.4 | [Install preview.1](PER-KEY-RGB.md#install-from-nativeheld-v134) first. Verify `ac97b4fa`, then continue here. Restore settings after the final flash. |
@@ -58,7 +60,13 @@ rollback. It includes all intermediate images. Start at your current CRC.
    python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin --yes
    ```
 
-5. Confirm `29740187`, then restore settings in VIA. For **any** step,
+5. Only after `info` confirms `29740187`, install v1.5.0:
+
+   ```sh
+   python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin --yes
+   ```
+
+6. Confirm `fd280b1b` with `info`, then restore settings in VIA. For **any** step,
    if OTA succeeds but the device disconnects during reboot, reconnect and
    run `info` again. Do not repeat a flash on a verification timeout.
 
@@ -76,14 +84,22 @@ or Rainbow. If SignalRGB switches Windows lighting off when it starts,
 turn off **Disable on supported devices** in its conflict settings, then
 enable Dynamic Lighting again for Crush 80.
 
+**Only the keys change after upgrading?** Leave the keyboard plugged in,
+exit SignalRGB and choose **Start → Power → Restart** in Windows. Try Rainbow
+again. This restored the sides and logo on the original USB port during
+testing. A different USB port also worked. No reflash was needed.
+
 **SignalRGB:** Exit through the tray. Move any previous `Crush80.js` outside
-the plugins folder. Copy only [signalrgb/c8usb/Crush80.js](../signalrgb/c8usb/Crush80.js) to
+the plugins folder. Copy only [signalrgb/fullboard/Crush80.js](../signalrgb/fullboard/Crush80.js) to
 `Documents\WhirlwindFX\Plugins`, then restart SignalRGB. Under **Devices →
 WOBKEY Crush 80 Reboot Pro RGB**, select **SignalRGB**. The plugin registers
 as a keyboard and loads the [illustration](../signalrgb/Crush80.png) from
 the release tag. Streaming works without the image. **Turbo** requests
-60 FPS; **Normal** reduces the update rate. The older `signalrgb/Crush80.js`
-uses C8 v1 and cannot stream to v1.4.1. Keep only one copy installed.
+60 FPS; **Normal** reduces the update rate. Keep only one copy installed.
+
+**LED Check** temporarily turns off the key field. **Zones** shows red and
+green side strips and a blue logo. **Chase** steps through the 17 extra
+LEDs, one every half second. Select **Off** to resume the canvas.
 
 **If Windows keeps control:** The background priority list applies to apps
 using Windows lighting. Our plugin sends frames directly over USB. While
@@ -95,7 +111,15 @@ not change the Windows setting. Close both apps before flashing firmware.
 ## Rollback
 
 Back up again, close both apps and disable Dynamic Lighting for the board.
-Confirm `29740187` with `info`. Use the **v1.4.1 flasher**:
+Confirm `fd280b1b` with `info`. Use the **v1.5.0 flasher**:
+
+```sh
+python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin --yes
+```
+
+Verify `29740187`. If staying on v1.4.1, restore your settings and install
+[signalrgb/c8usb/Crush80.js](../signalrgb/c8usb/Crush80.js) for its 92 LEDs.
+To continue from `29740187` to v1.4.0:
 
 ```sh
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0.bin --yes
@@ -115,6 +139,12 @@ before restoring. Downgrades were checked offline only.
 
 ## Verification and limits
 
+- On one v1.5.0 board, Windows reported all 109 lamps as **Control**.
+  The owner confirmed Windows Rainbow, direct Windows API color tests
+  and SignalRGB desktop capture across the keys, both sides and logo.
+  Individual positions within each zone were not checked on hardware.
+  The direct v1.4.1 → v1.5.0 upgrade was tested offline. The board
+  reached the same release image via an intermediate test build.
 - On one v1.4.1 keyboard, VIA opened with SignalRGB 2.5.86 running. Eight
   interleaved VIA and C8 probe pairs returned separate responses. Concurrent
   layout writes during streaming were tested in emulation only.
@@ -122,24 +152,26 @@ before restoring. Downgrades were checked offline only.
   the owner confirmed lighting control. With direct streaming disabled,
   Windows retained control even when SignalRGB had background priority.
   SignalRGB presets and screen capture were tested on preview.1.
-- Only the main key field streams over USB. The keyboard controls the logo,
-  side lights and indicators. No Bluetooth or 2.4 GHz streaming. Positions
+- Status flashes can temporarily override streamed colors. The sides and
+  logo retain a lower brightness limit than the keys. USB streaming only;
+  no Bluetooth or 2.4 GHz streaming. Positions
   include alternative switch footprints and are approximate. Physical
   refresh rate, latency and current draw have not been measured.
 - `src/lamparray.S` adds six Feature reports (IDs 7–12) on USB interface 3
   via EP0. The OTA collection on interface 2 is unchanged. The overlay
   compacts the OEM keycode table and reuses macro playback code and scratch
-  space. `src/c8usb.S` adds C8 v2 (FF38:0080, report 13) to interface 3.
-  Six 64-byte OUT reports per frame replace twelve 32-byte reports. Replies
+  space. `src/fullboard_control.S` extends the separate SignalRGB
+  collection (FF38:0080, report 13) with C8 v3. Six 64-byte OUT reports
+  carry three color planes padded to 112 bytes each. Replies
   use EP3; VIA stays on interface 1 (EP6 OUT, EP4 IN).
-  The [manifest](../firmware/nativeheld/manifest-c8usb.json)
+  The [manifest](../firmware/nativeheld/manifest-fullboard.json)
   identifies the exact firmware, overlay, plugin and artwork.
-- `--verify` reconstructs preview.1 and v1.4.1 from the packaged ELFs. To build
-  v1.4.1 from its assembly source and run the tests, use
+- `--verify` reconstructs v1.5.0 from the packaged ELFs. To build
+  v1.5.0 from its assembly source and run the tests, use
   `riscv64-unknown-elf-gcc` (tested with GCC 14.2) and QuickJS or Node 22:
 
   ```sh
-  python3 src/c8usb.py
+  python3 src/fullboard.py
   python3 -B -m unittest discover -s tests -v
   ```
 

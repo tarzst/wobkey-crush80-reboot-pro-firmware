@@ -9,6 +9,7 @@ import unittest
 from test_lamparray import Control, FRAME, GP, Machine, TOKEN, Wired, fill, packet, pixel
 from c8usb import COLLECTION, OUTPUT_SHA256, SLOTS, candidate, verify as verify_release
 from lamparray import OUTPUT_SHA256 as PREVIOUS, verify
+from fullboard import OUTPUT_SHA256 as FULL_BOARD
 from test_firmware import load_tool
 
 VERSION = b'\x01' + bytes(31)
@@ -57,11 +58,12 @@ class IndependentHIDTests(unittest.TestCase):
             if old != new:
                 self.assertIn(i, allowed)
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
-        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'], (0x0f7ea785,))
+        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'],
+                         (0x0f7ea785, 0xfd280b1b))
         tool.validate_flash_transition(OUTPUT_SHA256, 0x0f7ea785)
         tool.validate_flash_transition(PREVIOUS, 0x29740187)
         for digest in tool.APPROVED_FLASH_IMAGES:
-            if digest != PREVIOUS:
+            if digest not in (PREVIOUS, FULL_BOARD):
                 with self.assertRaises(RuntimeError):
                     tool.validate_flash_transition(digest, 0x29740187)
 

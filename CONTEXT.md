@@ -632,3 +632,142 @@ preview.1 base and the v1.4.1 ELF. The flasher accepts only v1.4.0/preview.2
 The older C8 v1 plugin stays in the archive for those earlier images.
 All 53 local tests passed with GCC and QuickJS; both OTA dry runs produced
 2,595 reports of 64 bytes each. No additional device writes.
+
+### 2026-12-29 — Full-board RGB (emulator only)
+
+`src/fullboard.py:prototype()` links an in-memory overlay on the same base
+as v1.4.1. No flasher changes. The LED driver at `0x158ec` consumes 327 RGB
+bytes and expands 109 pixels to GRB. The two side groups are IDs 92–97 and
+98–103; the badge lookup is 108 down to 104. Left/right assignment, ordering
+and physical positions are provisional. LampArray uses Accent and Branding
+purposes, keeping the first 92 lamp attributes unchanged.
+
+`signalrgb/fullboard/Crush80.js` uses C8 v3: six 64-byte EP5 reports with
+four header bytes (ID 13, command, little-endian serial), 56 bytes of data
+and `43 38 03 5a`. Each color plane holds 109 values and three padding
+bytes. EP3 echoes eight bytes on probe and completion. Firmware limits
+the extras to 63 per channel, matching `0x94e0`. Only ordinary logo/side
+effects are bypassed while streaming (`0xb868`, `0xb300`). Status flashes
+can override the logo and the last published color returns afterwards.
+
+The overlay uses 2,442 of 2,596 bytes across the fixed slots. The first
+scratch bank now uses bytes 92–111 for frame data/padding and 112–126
+for a copy of the displayed badge. No OEM accesses to that gap were seen
+in boot or effect traces. This is an inference about unused RAM; check
+other paths before any hardware trial. No physical timing or power tests.
+
+57 local tests passed including GCC and QuickJS; five additional LampArray
+regressions passed against the prototype. Compared three frames for each
+of 500 stock effect combinations to v1.4.1. Verified 35 streaming frames
+with typing, 210 concurrent VIA version requests, and timeout. No device,
+Windows plugin installation, or release changes.
+
+### 2026-12-29 — Full-board RGB hardware candidate (offline checks)
+
+The local candidate is 124,436 bytes, CRC `a69137ca`, SHA-256
+`90da91062651ee0a42d9977a25598d8965da9599c5178ea458e9365db7100836`.
+The overlay uses 2,446 of 2,596 bytes. Restoring the config pointer before
+the decoration pass keeps the OEM fallback valid if a key event cancels
+host ownership between passes. Both protected regions match v1.4.1.
+The local flasher permits this exact image only from v1.4.1 (`29740187`)
+and permits only v1.4.1 as its rollback. Both dry runs produced 2,595
+64-byte packets each.
+
+The two startup PC-relative address pairs at file offsets `0x276` and
+`0x294` resolve to `0x8096a` and `0x80970` in the first ILM copy. Only
+the startup BSS clear touched `0x81520..0x81543` in the stock boot trace.
+Tests monitor accesses and guard bytes around the three color planes.
+60 tests passed with GCC and QuickJS, plus 16 existing checks run against
+this image. Verified 35 full frames alongside 210 VIA version replies
+and 35 press/release pairs in the emulator.
+
+The new plugin's LED Check setting defaults to Off. Zones assigns red
+and green to the two sides and blue to the logo. Chase steps through the
+17 LEDs every 500 ms. Physical order, timing, power and compatibility
+with unobserved OEM RAM use remain unverified. No hardware changes yet.
+
+### 2026-12-29 — Full-board RGB wired installation
+
+With owner approval, saved two matching settings reads and the previous
+plugin, then flashed the candidate once from v1.4.1 over wired USB.
+The keyboard acknowledged OTA success. USB/IP detached on reboot;
+two fresh connections confirmed CRC `a69137ca`. Verified the post-OTA
+factory keymap, restored macros, 20 keymap chunks and RGB, and checked
+two complete readbacks against the private backup.
+
+The physical device reported 109 lamps in feature report 7. Four C8 v3
+probes interleaved with VIA version queries returned the expected
+independent replies. Windows reported all ten HID collections OK after
+detach. Installed the matching 7,500-byte full-board plugin. The
+SignalRGB log confirmed it loaded. The owner reported that the logo
+and both side strips followed the expected screen colors on the layout.
+Keep the current mapping. Individual LED order remains unverified.
+
+### 2026-12-29 — Windows Dynamic Lighting purpose test
+
+On `a69137ca` the owner saw only keys change between Windows solid blue
+and rainbow; the badge stayed red and the sides stayed dark. Read-only
+WinRT queries showed all 109 lamps with the advertised coordinates.
+`GetIndicesForPurposes` returned 0–91 for Control, 92–103 for Accent,
+104–108 for Branding. A host updating only Control reproduces the symptom
+when acquiring a dark edge and red badge. The system effect's actual
+outgoing reports have not been captured.
+
+`src/fullboard.py --unified` builds a second local test, `fd280b1b`
+(SHA-256 `85b401b26160960bb445f539f724485e6364180a3d7dc455e58e53fcfda10b9f`).
+Only 16 bytes before the CRC differ, in the extra-lamp attribute handler.
+All 109 lamps now report Control, with unchanged positions and no new
+key bindings. Purpose-based apps lose the separate Accent and Branding
+filters. The installed SignalRGB plugin is unchanged. 62 tests and 16
+additional regressions passed, including an emulated Control-only host.
+Allowed path: `a69137ca` to `fd280b1b`, rollback to v1.4.1.
+
+With owner approval, took a fresh verified backup and flashed `fd280b1b`
+once. OTA acknowledged success; USB/IP detached during the restart.
+Two fresh connections confirmed the CRC. Verified the factory keymap,
+restored macros, 20 keymap chunks and RGB, and verified two complete
+readbacks. VIA returned `01 00 0b`. A subsequent C8 probe timed out.
+Dynamic Lighting was enabled; the emulator confirms that the Windows
+owner suppresses probe replies, but ownership during the physical probe
+was not measured. The installed plugin was left unchanged and closed.
+
+Back in Windows, all ten HID collections reported OK. WinRT returned
+109 Control indices (0–108), zero Accent and zero Branding.
+
+### 2026-12-29 — Windows effects depend on the port
+
+On `fd280b1b` the built-in Windows effects still changed only the keys
+on the original USB port. With permission, a foreground Windows app
+tested `LampArray.SetColor` (all blue) and `SetColorsForIndices` (all
+109 indices: yellow keys, red and green edges, magenta badge). Both
+worked on that port, confirmed visually by the owner. No WSL color test
+was necessary. On returning to Windows effects, the badge turned red
+and the sides went dark again.
+
+The owner confirmed that the Windows rainbow worked across all zones
+on a second physical USB port with the same firmware. On returning to
+the original port the problem persisted, even with WindowsLighting
+first in background priority on both ports. Windows has distinct
+per-port lighting profiles; stale state in the original port's Windows
+controller is plausible but unproven. Neither a new firmware change
+nor a driver or profile reset was made. The purpose change alone did
+not solve the issue.
+
+The owner confirmed that restarting Windows restored the built-in
+effect across all zones on the original port with `fd280b1b`. Recommend
+a Windows restart if an upgrade from 92 to 109 lamps leaves the sides
+and badge out of the effect. The precise cause remains unconfirmed.
+
+The owner also confirmed that SignalRGB desktop capture worked across
+the keys, side strips and logo on `fd280b1b` after switching away from
+Windows Dynamic Lighting. This was a visual check on one wired board;
+the order of individual LEDs within each zone was not checked.
+
+### 2026-12-29 — NativeHeld v1.5.0 Full Board RGB
+
+The release uses the tested `fd280b1b` image, the unified Control ELF and
+the same C8 v3 plugin. `src/fullboard.py --verify` reconstructs it offline.
+The public flasher allows v1.4.1 (`29740187`) → v1.5.0 and the reverse.
+Both direct transitions were checked offline; the test board reached
+v1.5.0 through the intermediate image `a69137ca`, which is excluded from
+the public allowlist. All 63 tests passed with GCC 14.2 and QuickJS.

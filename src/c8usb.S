@@ -32,7 +32,11 @@ route:
 1:  li a4, 13
     bne a5, a4, ep6
     lw a4, 60(sp)
+#ifdef FULL_BOARD
+    li a5, 0x5a033843
+#else
     li a5, 0x5a023843
+#endif
     bne a4, a5, ep6
     lbu a5, 339(gp)
     addi a5, a5, -2
@@ -79,22 +83,33 @@ command:
     j copy
 begin:
     bnez a5, copy
+#ifdef FULL_BOARD
+    jal t0, save_logo
+#endif
     jal timestamp
 copy:
+#ifdef FULL_BOARD
+    /* Two 56-byte fragments per color plane, including three pad bytes. */
+    .equ chunk, 56
+    .equ header, 4
+#else
     /* Two 46-byte fragments per bank. The payload starts at byte 8;
      * the first eight bytes are echoed on probe and frame completion. */
+    .equ chunk, 46
+    .equ header, 8
+#endif
     addi a3, a3, 1
     sb a3, token(gp)
     srli a5, a4, 1
     slli a5, a5, 7
     andi a4, a4, 1
-    li a2, 46
+    li a2, chunk
     mul a4, a4, a2
     add a5, a5, a4
     li a0, scratch
     add a0, a0, a5
-    addi a1, sp, 8
-    addi a2, sp, 54
+    addi a1, sp, header
+    addi a2, sp, header+chunk
 1:  lhu a4, 0(a1)
     sh a4, 0(a0)
     addi a1, a1, 2
@@ -107,6 +122,9 @@ copy:
     bnez a3, resume
     li a0, scratch
     li a1, frame
+#ifdef FULL_BOARD
+    jal render_planes
+#else
     li a2, 3
 bank:
     addi a3, a0, 92
@@ -122,6 +140,7 @@ pixel:
     addi a0, a0, 36
     addi a2, a2, -1
     bnez a2, bank
+#endif
     lbu a5, token(gp)
     beqz a5, cancelled
     jal timestamp

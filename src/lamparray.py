@@ -147,8 +147,8 @@ def manifest():
     return lighting_manifest(VERSION, 'C8 v1', IMAGE, OVERLAY, PLUGIN)
 
 
-def lighting_manifest(version, protocol, image, overlay, plugin):
-    entries = {'version': version, 'transport': 'USB 320f:5055', 'led_count': 92,
+def lighting_manifest(version, protocol, image, overlay, plugin, *, led_count=92):
+    entries = {'version': version, 'transport': 'USB 320f:5055', 'led_count': led_count,
                'protocols': ['HID LampArray', protocol], 'via_macro_playback': False}
     for key, path in [('base', PREVIOUS), ('image', image), ('overlay', overlay),
                       ('plugin', plugin), ('artwork', ART)]:

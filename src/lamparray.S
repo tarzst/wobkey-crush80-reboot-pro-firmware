@@ -12,6 +12,9 @@
     .equ tail, 1444            /* 32-byte macro cache; also GET scratch */
     .equ scratch, 0x814c4
     .equ frame, 0x81b40
+#ifndef LAMP_COUNT
+#define LAMP_COUNT 92
+#endif
 
     .section .dispatch,"ax"
     j route_key
@@ -88,7 +91,7 @@ binding:
     .byte 224,227,226,44,44,44,230,0,101,228,80,81,79
 array_info:
     .byte 7
-    .short 92
+    .short LAMP_COUNT
     .word 361950, 114300, 25000, 1, 33333
 lamp_info:
     .byte 9
@@ -111,6 +114,12 @@ lengths:
     j 0x20013f88
 
 check_static:
+#ifdef FULL_BOARD
+    /* Streaming bypasses 0xa26c, where the OEM sets s1 to the configuration.
+     * A low-latency key IRQ can drop the token before the decorative pass.
+     * Keep its fallback loads valid even if ownership changes mid-render. */
+    addi s1, gp, 104
+#endif
     lbu a5, token(gp)
     addi a5, a5, -windows
     beqz a5, static
@@ -140,7 +149,7 @@ multi:
     addi a1, t0, 3
     mv a4, a1
     mv a5, a2
-    li a6, 92
+    li a6, LAMP_COUNT
 validate:
     beqz a5, valid
     lhu a0, 0(a4)
@@ -167,7 +176,7 @@ range:
     lbu a1, 5(t0)
     or a5, a5, a1
     bnez a5, bad_update
-    li a5, 92
+    li a5, LAMP_COUNT
     bgeu a2, a5, bad_update
     bltu a2, a4, bad_update
     sub a2, a2, a4
@@ -191,11 +200,21 @@ next:
     lhu a0, 0(a1)
     addi a1, a1, 2
 continuous:
+#ifdef FULL_BOARD
+    /* Extra lamps have a quarter-scale OEM ceiling, not three quarters. */
+    sltiu a7, a0, 92
+    li t3, 1020
+    beqz a7, 1f
+    li t3, 340
+1:
+#endif
     add a0, a0, a6
     /* Scale RGBI to the same 0..191 range as SignalRGB. No divide in
      * the critical section. 3 / (255 * 4) == 1 / 340. */
     lbu a7, 3(t1)
+#ifndef FULL_BOARD
     li t3, 340
+#endif
     lbu t5, 0(t1)
     lbu t6, 1(t1)
     lbu t4, 2(t1)
@@ -253,7 +272,7 @@ cancel:
 publish:
     li a0, scratch
     li a1, frame
-    addi a2, a0, 92
+    addi a2, a0, LAMP_COUNT
 1:
     .irp k,0,1,2
     lbu a4, (128*\k)(a0)
@@ -262,6 +281,9 @@ publish:
     addi a0, a0, 1
     addi a1, a1, 3
     bne a0, a2, 1b
+#ifdef FULL_BOARD
+    jal t0, save_logo
+#endif
     lbu a5, token(gp)
     bnez a5, 2f
     j 0x2000cd88
@@ -327,15 +349,20 @@ lamp:
     bnez a1, 1b
     addi a4, gp, tail+1
     lbu a3, cursor(gp)
-    li a1, 91
+    li a1, LAMP_COUNT - 1
     bgeu a1, a3, 2f
     li a3, 0
 2:  sb a3, 1(a4)
     addi a1, a3, 1
-    sltiu a0, a1, 92
+    sltiu a0, a1, LAMP_COUNT
     mul a1, a1, a0
     sb a1, cursor(gp)
-3:  lui a1, %hi(x)
+3:
+#ifdef FULL_BOARD
+    li a1, 92
+    bgeu a3, a1, extra_attributes
+#endif
+    lui a1, %hi(x)
     add a1, a1, a3
     lbu a1, %lo(x)(a1)
     lui a0, %hi(binding)
@@ -420,7 +447,7 @@ list:
     j multi
 select:
     lhu a3, 1(t0)
-    li a5, 92
+    li a5, LAMP_COUNT
     bltu a3, a5, 1f
     li a3, 0
 1:
@@ -439,10 +466,13 @@ mode:
     j 0x2000cd88
 acquire:
     beqz a5, done
+#ifdef FULL_BOARD
+    jal t0, save_logo
+#endif
     li a5, windows
     sb a5, token(gp)
     li a0, scratch
-    addi a1, a0, 92
+    addi a1, a0, LAMP_COUNT
     li a4, frame
 1:  csrrci a2, mstatus, 8
     andi a2, a2, 8

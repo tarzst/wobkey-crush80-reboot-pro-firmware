@@ -1,8 +1,9 @@
-# NativeHeld — 2026-12-28 (`v1.4.1`)
+# NativeHeld — 2026-12-29 (`v1.5.0`)
 
 For [Windows Dynamic Lighting and SignalRGB](DYNAMIC-LIGHTING.md), use
-v1.4.1 (`29740187`) with `signalrgb/c8usb/Crush80.js`. SignalRGB and VIA
-now use separate HID collections. The firmware builds on the v1.3.4
+v1.5.0 (`fd280b1b`) with `signalrgb/fullboard/Crush80.js`. The 109 LED
+addresses cover the key field, side strips and logo. SignalRGB and VIA
+use separate HID collections. The firmware builds on the v1.3.4
 runtime below through [preview.1](PER-KEY-RGB.md). The LampArray overlay
 replaces VIA macro playback; storage and editing remain available.
 
