@@ -11,6 +11,7 @@ from test_lamparray import fill, multi
 from fullboard import candidate, verify, OVERLAY, OUTPUT_SHA256, SLOTS
 import c8usb
 import lamparray
+from lamp_purposes import OUTPUT_SHA256 as COMBINED
 from test_firmware import load_tool
 from nativeheld.elf_layout import symbols
 
@@ -57,14 +58,14 @@ class FullBoardTests(unittest.TestCase):
     def test_release_policy(self):
         tool = load_tool()
         self.assertEqual(tool.reject_unsafe_image(self.image), OUTPUT_SHA256)
-        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'], (0x29740187,))
+        self.assertEqual(tool.APPROVED_FLASH_IMAGES[OUTPUT_SHA256]['from_crcs'], (0x29740187, 0xd9059e31))
         tool.validate_flash_transition(OUTPUT_SHA256, 0x29740187)
         previous = tool.reject_unsafe_image(verify_release())
         tool.validate_flash_transition(previous, 0xfd280b1b)
         for digest in tool.APPROVED_FLASH_IMAGES:
             with self.assertRaises(RuntimeError):
                 tool.validate_flash_transition(digest, 0xa69137ca)
-            if digest != previous:
+            if digest not in (previous, COMBINED):
                 with self.assertRaises(RuntimeError):
                     tool.validate_flash_transition(digest, 0xfd280b1b)
         altered = bytearray(self.image)

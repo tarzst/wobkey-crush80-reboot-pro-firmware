@@ -771,3 +771,27 @@ The public flasher allows v1.4.1 (`29740187`) → v1.5.0 and the reverse.
 Both direct transitions were checked offline; the test board reached
 v1.5.0 through the intermediate image `a69137ca`, which is excluded from
 the public allowlist. All 63 tests passed with GCC 14.2 and QuickJS.
+
+### 2026-12-30 — Combined Windows LampPurposes, wired test
+
+Built `d9059e31` (SHA-256 `3fadcedf7ce3c33ed1bf59a3e9c28bb25797de0e44c3af9f2546ee06211fdc05`).
+Compared with v1.5.0 only 19 bytes in the Feature 9 handler and the OTA CRC
+changed. Keys retain Control (1); edges add Accent (3), logo adds Branding
+(5). The C8 v3 plugin and protocol are unchanged. All 66 tests passed with
+GCC and QuickJS, plus six Full Board tests run on the candidate.
+
+With approval, updated one keyboard from `fd280b1b`, verified the new CRC
+on two fresh connections and restored the VIA map, macro storage and RGB
+settings with two matching readbacks. Windows returned 109 Control indices,
+Accent 92–103 and Branding 104–108 via GetIndicesForPurposes. The owner
+confirmed the foreground test using only those selections (all blue, then
+green sides, then red logo) and the Windows background effect on all zones
+after exit. No SignalRGB hardware retest or hardware rollback in this run.
+
+### 2026-12-30 — NativeHeld v1.5.1
+
+Packaged the same `d9059e31` firmware and ELF with the unchanged v1.5.0
+SignalRGB plugin. The flasher allows v1.5.0 ↔ v1.5.1. Run
+`python3 src/lamp_purposes.py --verify` to reconstruct the image offline.
+All 67 release tests passed with GCC and QuickJS, including a byte-for-byte
+comparison of the rebuilt firmware and ELF with the packaged files.

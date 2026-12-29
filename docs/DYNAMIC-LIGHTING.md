@@ -1,4 +1,4 @@
-# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.0
+# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.1
 
 [Русский](DYNAMIC-LIGHTING.ru.md) · [Install](#install) · [Switch controllers](#switch-controllers) · [Rollback](#rollback)
 
@@ -8,7 +8,14 @@ field, six on each side and five in the logo.
 Windows needs no plugin or vendor utility. You can also use SignalRGB
 or the keyboard's built-in Fn effects.
 
-**SignalRGB users:** Replace the plugin with
+**Windows lighting groups:** Apps can call `LampArray.GetIndicesForPurposes`
+with a [LampPurposes flag](https://learn.microsoft.com/en-us/uwp/api/windows.devices.lights.lamppurposes).
+**Control** selects all 109 LEDs. **Accent** selects both strips (92–103)
+and **Branding** selects the logo (104–108). The groups overlap. For just the
+92 key LEDs, exclude Accent and Branding from Control. Windows Settings
+still applies one effect to the device.
+
+**SignalRGB users:** Keep the v1.5.0 plugin. For a new installation, use
 **[signalrgb/fullboard/Crush80.js](../signalrgb/fullboard/Crush80.js)**.
 Earlier plugins cannot send the 109-LED frame. VIA and SignalRGB still
 use separate HID collections, so VIA can stay open during normal use.
@@ -22,7 +29,7 @@ use separate HID collections, so VIA can stay open during normal use.
 
 ## Install
 
-Use the extracted `Crush80-NativeHeld-v1.5.0.zip` throughout, including
+Use the extracted `Crush80-NativeHeld-v1.5.1.zip` throughout, including
 rollback. It includes all intermediate images. Start at your current CRC.
 
 1. Export your VIA layout and macros and note the RGB settings. Close VIA
@@ -33,7 +40,7 @@ rollback. It includes all intermediate images. Start at your current CRC.
    if needed. From the archive root:
 
    ```sh
-   python3 src/fullboard.py --verify
+   python3 src/lamp_purposes.py --verify
    python3 tools/crush80.py info
    ```
 
@@ -41,7 +48,8 @@ rollback. It includes all intermediate images. Start at your current CRC.
 
    | CRC | Installed firmware | Next step |
    |---|---|---|
-   | `fd280b1b` | v1.5.0 | Skip flashing. Check the plugin below. |
+   | `d9059e31` | v1.5.1 | Skip flashing. Check the plugin below. |
+   | `fd280b1b` | v1.5.0 | Go to step 6. |
    | `29740187` | v1.4.1 | Go to step 5. |
    | `0f7ea785` | v1.4.0 or preview.2 | Skip to step 4. |
    | `ac97b4fa` | preview.1 | Continue to step 3. |
@@ -66,7 +74,13 @@ rollback. It includes all intermediate images. Start at your current CRC.
    python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin --yes
    ```
 
-6. Confirm `fd280b1b` with `info`, then restore settings in VIA. For **any** step,
+6. Only after `info` confirms `fd280b1b`, install v1.5.1:
+
+   ```sh
+   python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.1.bin --yes
+   ```
+
+7. Confirm `d9059e31` with `info`, then restore settings in VIA. For **any** step,
    if OTA succeeds but the device disconnects during reboot, reconnect and
    run `info` again. Do not repeat a flash on a verification timeout.
 
@@ -111,7 +125,14 @@ not change the Windows setting. Close both apps before flashing firmware.
 ## Rollback
 
 Back up again, close both apps and disable Dynamic Lighting for the board.
-Confirm `fd280b1b` with `info`. Use the **v1.5.0 flasher**:
+Confirm `d9059e31` with `info`. Use the **v1.5.1 flasher**:
+
+```sh
+python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin --yes
+```
+
+Verify `fd280b1b`. If staying on v1.5.0, restore your settings and keep
+the same plugin. To continue from `fd280b1b` to v1.4.1:
 
 ```sh
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin --yes
@@ -139,6 +160,11 @@ before restoring. Downgrades were checked offline only.
 
 ## Verification and limits
 
+- On one wired board upgraded directly from v1.5.0 to v1.5.1, Windows
+  returned 109 Control, 12 Accent and 5 Branding indices. A foreground
+  app set the board blue, then the strips green and the logo red using
+  those selections. The Windows effect resumed on all zones after exit.
+  SignalRGB was tested in emulation for this update.
 - On one v1.5.0 board, Windows reported all 109 lamps as **Control**.
   The owner confirmed Windows Rainbow, direct Windows API color tests
   and SignalRGB desktop capture across the keys, both sides and logo.
@@ -160,18 +186,18 @@ before restoring. Downgrades were checked offline only.
 - `src/lamparray.S` adds six Feature reports (IDs 7–12) on USB interface 3
   via EP0. The OTA collection on interface 2 is unchanged. The overlay
   compacts the OEM keycode table and reuses macro playback code and scratch
-  space. `src/fullboard_control.S` extends the separate SignalRGB
+  space. `src/fullboard_purposes.S` extends the separate SignalRGB
   collection (FF38:0080, report 13) with C8 v3. Six 64-byte OUT reports
   carry three color planes padded to 112 bytes each. Replies
   use EP3; VIA stays on interface 1 (EP6 OUT, EP4 IN).
-  The [manifest](../firmware/nativeheld/manifest-fullboard.json)
+  The [manifest](../firmware/nativeheld/manifest-lamp-purposes.json)
   identifies the exact firmware, overlay, plugin and artwork.
-- `--verify` reconstructs v1.5.0 from the packaged ELFs. To build
-  v1.5.0 from its assembly source and run the tests, use
+- `--verify` reconstructs v1.5.1 from the packaged ELFs. To build
+  v1.5.1 from its assembly source and run the tests, use
   `riscv64-unknown-elf-gcc` (tested with GCC 14.2) and QuickJS or Node 22:
 
   ```sh
-  python3 src/fullboard.py
+  python3 src/lamp_purposes.py
   python3 -B -m unittest discover -s tests -v
   ```
 

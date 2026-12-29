@@ -5,20 +5,24 @@
 Воспроизводимые патчи для **WOBKEY Crush 80 Reboot Pro RGB** на основе
 официальной прошивки WOBLAB от 2026-06-18, USB-версия **0108**.
 
-**[Скачать NativeHeld v1.5.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.0)** ·
+**[Скачать NativeHeld v1.5.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.1)** ·
 [Установка, выбор источника подсветки и откат](docs/DYNAMIC-LIGHTING.ru.md)
 
 **Full Board RGB:** по USB доступны все 109 адресов светодиодов, включая
 12 на боковых полосах и пять в логотипе. В Windows 11 откройте **Параметры →
-Персонализация → Динамическое освещение**. Для SignalRGB замените старый
-плагин на [signalrgb/fullboard/Crush80.js](signalrgb/fullboard/Crush80.js).
+Персонализация → Динамическое освещение**. Для SignalRGB используйте
+[signalrgb/fullboard/Crush80.js](signalrgb/fullboard/Crush80.js). Плагин от v1.5.0 менять не нужно.
 Если эффекты Windows меняют только цвет клавиш, перезагрузите Windows
 с подключённой клавиатурой.
 
-> **В v1.5.0 отключено воспроизведение макросов VIA.** Если оно нужно, выберите
+**Новое в v1.5.1:** приложения Windows могут отдельно выбирать боковые полосы
+(**Accent**) и логотип (**Branding**). **Control** по-прежнему охватывает
+всю клавиатуру. В параметрах Windows для устройства по-прежнему один общий эффект.
+
+> **В v1.5.1 отключено воспроизведение макросов VIA.** Если оно нужно, выберите
 > [preview.1 с SignalRGB](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.0-preview.1)
-> или v1.3.4. Каждая прошивка сбрасывает настройки. **Уже установлена v1.4.1
-> (`29740187`)?** Сразу переходите на v1.5.0.
+> или v1.3.4. Каждая прошивка сбрасывает настройки. **Уже установлена v1.5.0
+> (`fd280b1b`)?** Сразу переходите на v1.5.1.
 
 [**NativeHeld v1.3.4**](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4)
 исправляет гонку, из-за которой при одновременных нажатиях клавиатура могла
@@ -66,7 +70,7 @@
 - Если перебрать несколько эффектов, удерживая Fn, прошивка сохранит настройки
   один раз при отпускании Fn.
 - Поддерживаются раскладка VIA, энкодер, RGB и хранение 16 макросов.
-  В v1.5.0 макросы можно редактировать и экспортировать, но они не воспроизводятся.
+  В v1.5.1 макросы можно редактировать и экспортировать, но они не воспроизводятся.
 
 В проверенной Mac-раскладке используются Shift+GUI+5, Ctrl+GUI+Q, GUI+Q,
 Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
@@ -75,35 +79,36 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 
 | Версия | Возможности |
 |---|---|
-| [NativeHeld v1.5.0](docs/DYNAMIC-LIGHTING.ru.md) | Windows и SignalRGB управляют клавишами, боковыми полосами и логотипом. Раздельные каналы USB HID для VIA и SignalRGB. Без воспроизведения макросов VIA. |
-| [NativeHeld v1.4.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.1) | Только поле клавиш. Обязательный промежуточный шаг при установке v1.5.0. |
+| [NativeHeld v1.5.1](docs/DYNAMIC-LIGHTING.ru.md) | Отдельные группы подсветки для боковых полос и логотипа в Windows API. Плагин SignalRGB от v1.5.0. Без воспроизведения макросов VIA. |
+| [NativeHeld v1.5.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.0) | Full Board RGB. Обязательный шаг перед установкой v1.5.1. |
+| [NativeHeld v1.4.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.1) | Только поле клавиш. Обязательный промежуточный шаг при установке v1.5.1. |
 | [v1.4.0-preview.1](docs/PER-KEY-RGB.ru.md) | SignalRGB и воспроизведение макросов VIA. Обязательный промежуточный шаг при установке v1.4.0. |
 | [NativeHeld v1.3.4](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/tree/v1.3.4) | Воспроизведение макросов VIA, исправления обработки отпусканий, сопряжения, RGB и заводской Fn, слои QMK/VIA, Tap-Hold, Caps Word, удержания `QK_MODS` и аппаратный Watchdog. |
 | [NativeHeld preview](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.1.0-nativeheld-preview.2) | Предыдущая сборка: macOS-слои, прозрачные клавиши Fn-слоя, сочетания `QK_MODS` и заменённые обработчики VIA/макросов. |
 | [RC2](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.0.0-rc2) | Предыдущее исправление macOS-слоёв и F-ряда. Сохраняет штатный обработчик VIA; нативных `QK_MODS` и `KC_TRNS` нет. |
 
-В ZIP-архиве v1.5.0 есть прошивальщик, все три версии плагина, образы для обновления и отката,
+В ZIP-архиве v1.5.1 есть прошивальщик, все три версии плагина, образы для обновления и отката,
 эталонные ELF, манифесты и контрольные суммы.
 **ELF предназначен для анализа, не для прошивки.** Автоматические архивы
 исходников GitHub содержат код патча, сборщик, тесты и документацию.
 Оригинальная прошивка производителя остаётся проприетарной: здесь опубликованы
 исходники патча и заменённых компонентов, а не всей заводской прошивки.
 
-## Установка NativeHeld v1.5.0 по USB
+## Установка NativeHeld v1.5.1 по USB
 
 Сохраните настройки и проверьте CRC устройства командой `python3 tools/crush80.py info`.
 Следуйте [инструкции](docs/DYNAMIC-LIGHTING.ru.md#установка) по порядку:
-**v1.3.4 → v1.4.0-preview.1 → v1.4.0 → v1.4.1 → v1.5.0**. Проверяйте CRC после каждого шага.
+**v1.3.4 → v1.4.0-preview.1 → v1.4.0 → v1.4.1 → v1.5.0 → v1.5.1**. Проверяйте CRC после каждого шага.
 Если установлена более ранняя поддерживаемая прошивка, начните с v1.3.4 ниже.
 
 ### Установка v1.3.4 с более ранней поддерживаемой прошивки
 
 1. Экспортируйте раскладку и макросы из VIA, запишите настройки RGB.
    **OTA сбрасывает настройки.**
-2. Используйте распакованный ZIP-архив v1.5.0 либо клонируйте тег:
+2. Используйте распакованный ZIP-архив v1.5.1 либо клонируйте тег:
 
    ```bash
-   git clone --branch v1.5.0 --depth 1 \
+   git clone --branch v1.5.1 --depth 1 \
      https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware.git
    cd wobkey-crush80-reboot-pro-firmware
    ```
@@ -124,7 +129,7 @@ Ctrl+Up и GUI+Space, а также `MT`, `LT`, `OSL` и `OSM`.
 подтверждения OTA и после перезапуска проверяет CRC **94381247** на новом
 соединении. Неизвестные образы и исходные версии отклоняются. Список переходов
 и границы их аппаратной проверки описаны в [политике прошивки](docs/NATIVEHELD.md#flasher-policy).
-Продолжайте по [инструкции v1.5.0](docs/DYNAMIC-LIGHTING.ru.md#установка) или остановитесь на v1.3.4.
+Продолжайте по [инструкции v1.5.1](docs/DYNAMIC-LIGHTING.ru.md#установка) или остановитесь на v1.3.4.
 Восстановите настройки после последнего обновления и проверьте назначения.
 В [usevia.app](https://usevia.app/) на вкладке **DESIGN** (с выключенным тумблером
 `Use V2 definitions (deprecated)`) загрузите [`via/Crush80-RGB-USB.json`](via/Crush80-RGB-USB.json)
@@ -139,13 +144,15 @@ python3 tools/crush80.py dry-run \
 ```
 
 С v1.3.4 допускается откат на официальную 0108, RC2 и v1.3.3.
-С v1.5.0 [откатывайтесь через v1.4.1, v1.4.0 и preview.1](docs/DYNAMIC-LIGHTING.ru.md#откат).
+С v1.5.1 [откатывайтесь через v1.5.0, v1.4.1, v1.4.0 и preview.1](docs/DYNAMIC-LIGHTING.ru.md#откат).
 Для программного отката нужен работающий OTA-интерфейс. Если клавиатура
 перестанет определяться, восстановление программным способом не гарантируется.
 
 ## Проверки и известные ограничения
 
-На одной клавиатуре с v1.5.0 проверили «Радугу» Windows и захват экрана
+На v1.5.1 приложение Windows задало цвет всем 109 светодиодам, затем отдельно
+полосам и логотипу. После выхода штатный эффект снова охватил все зоны.
+На той же клавиатуре с v1.5.0 проверили «Радугу» Windows и захват экрана
 SignalRGB на клавишах, обеих полосах и логотипе. С прошивкой v1.4.1 VIA
 открылась при работающем SignalRGB.
 См. [ограничения подсветки](docs/DYNAMIC-LIGHTING.ru.md#проверки-и-ограничения).
@@ -169,6 +176,7 @@ SignalRGB на клавишах, обеих полосах и логотипе. 
 
 | Образ | SHA-256 | OTA CRC |
 |---|---|---|
+| [NativeHeld v1.5.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.1.bin) | `3fadcedf7ce3c33ed1bf59a3e9c28bb25797de0e44c3af9f2546ee06211fdc05` | `d9059e31` |
 | [NativeHeld v1.5.0](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin) | `85b401b26160960bb445f539f724485e6364180a3d7dc455e58e53fcfda10b9f` | `fd280b1b` |
 | [NativeHeld v1.4.1](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin) | `01a12c2b856abe08be0db95afb7e6b9f65f2e458fca0d260f259df418b62c622` | `29740187` |
 | [LampArray v1.4.0](firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.0.bin) | `02ed7090e7a901120d1b55b01a03ffbfee45df20d07cc2de04fe7950ef567f2e` | `0f7ea785` |
@@ -185,7 +193,7 @@ SignalRGB на клавишах, обеих полосах и логотипе. 
 
 ## Сборка и тесты
 
-Проверка v1.5.0 без компилятора: `python3 src/fullboard.py --verify`.
+Проверка v1.5.1 без компилятора: `python3 src/lamp_purposes.py --verify`.
 Для сборки базовой v1.3.4 и всех патчей подсветки добавьте эталонный RISC-V GCC в `PATH`:
 
 ```bash
@@ -194,6 +202,7 @@ python3 src/build_perkey.py
 python3 src/lamparray.py
 python3 src/c8usb.py
 python3 src/fullboard.py
+python3 src/lamp_purposes.py
 ```
 
 Сборщик требует точного совпадения хешей секций и итогового образа с проверенной

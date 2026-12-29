@@ -71,10 +71,13 @@ extra_attributes:
     sw a0, (3+4*\k)(a4)
     .endr
 #ifndef UNIFIED_LIGHTING
-    /* First board test: HUTRR84 Accent (2) and Branding (4). */
+    /* HUTRR84 section 3.6.2: Accent (2) for edges, Branding (4) for logo. */
     sltiu a0, a3, 104
     li a1, 4
     srl a1, a1, a0
+#ifdef COMBINED_PURPOSES
+    ori a1, a1, 1             /* Also select these lamps with Control. */
+#endif
     sb a1, 19(a4)
 #endif
     j 0x20009ffc
