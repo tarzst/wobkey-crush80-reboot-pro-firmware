@@ -1,9 +1,11 @@
 # NativeHeld — 2026-12-30 (`v1.5.1`)
 
 For [Windows Dynamic Lighting and SignalRGB](DYNAMIC-LIGHTING.md), use
-v1.5.1 (`d9059e31`) with `signalrgb/fullboard/Crush80.js`. All 109 LED
+v1.5.1 (`d9059e31`). On Windows 11, SignalRGB can use the standard
+LampArray interface without a custom plugin. The optional
+`signalrgb/fullboard/Crush80.js` plugin uses C8 v3 directly. All 109 LED
 addresses retain Control. The Feature 9 handler also sets Accent on the
-side strips and Branding on the logo. SignalRGB and VIA
+side strips and Branding on the logo. LampArray, C8 v3 and VIA
 use separate HID collections. The firmware builds on the v1.3.4
 runtime below through [preview.1](PER-KEY-RGB.md). The LampArray overlay
 replaces VIA macro playback; storage and editing remain available.

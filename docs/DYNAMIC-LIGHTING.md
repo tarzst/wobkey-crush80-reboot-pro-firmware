@@ -15,10 +15,11 @@ and **Branding** selects the logo (104–108). The groups overlap. For just the
 92 key LEDs, exclude Accent and Branding from Control. Windows Settings
 still applies one effect to the device.
 
-**SignalRGB users:** Keep the v1.5.0 plugin. For a new installation, use
-**[signalrgb/fullboard/Crush80.js](../signalrgb/fullboard/Crush80.js)**.
-Earlier plugins cannot send the 109-LED frame. VIA and SignalRGB still
-use separate HID collections, so VIA can stay open during normal use.
+**SignalRGB on Windows 11:** We recommend [Windows Dynamic Lighting](#signalrgb-via-windows-dynamic-lighting).
+It works without `Crush80.js`. The [direct USB plugin](#direct-usb-plugin)
+is optional. You can switch between these modes on v1.5.1 without flashing.
+Both modes use HID collections separate from VIA, so you can leave VIA open
+during normal use.
 
 > [!WARNING]
 > **Experimental. Wired USB `320f:5055` on the Reboot Pro RGB only.**
@@ -48,7 +49,7 @@ rollback. It includes all intermediate images. Start at your current CRC.
 
    | CRC | Installed firmware | Next step |
    |---|---|---|
-   | `d9059e31` | v1.5.1 | Skip flashing. Check the plugin below. |
+   | `d9059e31` | v1.5.1 | Skip flashing. [Choose a controller](#switch-controllers). |
    | `fd280b1b` | v1.5.0 | Go to step 6. |
    | `29740187` | v1.4.1 | Go to step 5. |
    | `0f7ea785` | v1.4.0 or preview.2 | Skip to step 4. |
@@ -86,30 +87,51 @@ rollback. It includes all intermediate images. Start at your current CRC.
 
 ## Switch controllers
 
-| Desired lighting | Windows Dynamic Lighting for Crush 80 | SignalRGB → Lighting Control |
+| Desired lighting | Dynamic Lighting for Crush 80 | How to select it |
 |---|---|---|
-| Windows effects | On | **Keyboard / Windows** or exit SignalRGB |
-| SignalRGB effects | Off | **SignalRGB** |
-| Built-in Fn effects | Off | **Keyboard / Windows** or exit SignalRGB |
+| SignalRGB via Windows (recommended) | On | Give SignalRGB first background priority. No custom plugin required. |
+| Windows effects | On | Exit SignalRGB from the tray and choose a Windows effect. |
+| SignalRGB via direct USB (C8 v3) | Off | Install the plugin and select **Lighting Control → SignalRGB**. |
+| Built-in Fn effects | Off | Exit SignalRGB or set the direct plugin to **Keyboard / Windows**. |
 
-**Windows:** Open **Settings → Personalization → Dynamic Lighting → Crush 80**.
-Enable Dynamic Lighting globally and for this keyboard. Try a solid color
-or Rainbow. If SignalRGB switches Windows lighting off when it starts,
-turn off **Disable on supported devices** in its conflict settings, then
-enable Dynamic Lighting again for Crush 80.
+### SignalRGB via Windows Dynamic Lighting
+
+1. In SignalRGB, open **Settings → Conflicts → Windows Dynamic Lighting**.
+   Turn off **Disable on Supported Devices** so SignalRGB leaves Dynamic
+   Lighting enabled when it starts.
+2. Exit SignalRGB from the tray. If you previously installed `Crush80.js`,
+   move it outside `Documents\WhirlwindFX\Plugins` and keep it as a backup.
+3. In Windows 11, open **Settings → Personalization → Dynamic Lighting**.
+   Enable it globally and for **Crush 80**. Start SignalRGB. In the keyboard's
+   **Background light control** list, move **SignalRGB** above **Windows**.
+4. In SignalRGB, open **Devices → Crush 80 → Inspector**. Look for the
+   **Windows Dynamic Lighting** banner and **109 named LEDs**. The plugin,
+   CRC, source and frame rate can show **N/A**. The banner warns about
+   features such as macros and battery indicators that this interface
+   does not expose. Lighting still works.
+5. Try **Screen Ambience** and switch between bright and dark windows.
+   Check that the keys, both strips and logo follow the screen.
+
+To try Windows' own effects, exit SignalRGB from the tray and select
+**Solid color** or **Rainbow** in the keyboard's Dynamic Lighting settings.
 
 **Only the keys change after upgrading?** Leave the keyboard plugged in,
 exit SignalRGB and choose **Start → Power → Restart** in Windows. Try Rainbow
 again. This restored the sides and logo on the original USB port during
 testing. A different USB port also worked. No reflash was needed.
 
-**SignalRGB:** Exit through the tray. Move any previous `Crush80.js` outside
+### Direct USB plugin
+
+Use this alternative for **LED Check**, **Performance Mode** or when
+Dynamic Lighting is unavailable. Turn off Dynamic Lighting for Crush 80
+and exit SignalRGB through the tray. Move any previous `Crush80.js` outside
 the plugins folder. Copy only [signalrgb/fullboard/Crush80.js](../signalrgb/fullboard/Crush80.js) to
 `Documents\WhirlwindFX\Plugins`, then restart SignalRGB. Under **Devices →
 WOBKEY Crush 80 Reboot Pro RGB**, select **SignalRGB**. The plugin registers
 as a keyboard and loads the [illustration](../signalrgb/Crush80.png) from
 the release tag. Streaming works without the image. **Turbo** requests
 60 FPS; **Normal** reduces the update rate. Keep only one copy installed.
+The full-board plugin is unchanged from v1.5.0. Older 92-LED plugins are incompatible.
 
 **LED Check** temporarily turns off the key field. **Zones** shows red and
 green side strips and a blue logo. **Chase** steps through the 17 extra
@@ -131,8 +153,8 @@ Confirm `d9059e31` with `info`. Use the **v1.5.1 flasher**:
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.0.bin --yes
 ```
 
-Verify `fd280b1b`. If staying on v1.5.0, restore your settings and keep
-the same plugin. To continue from `fd280b1b` to v1.4.1:
+Verify `fd280b1b`. If staying on v1.5.0, restore your settings. Direct USB
+users can keep the same plugin. To continue from `fd280b1b` to v1.4.1:
 
 ```sh
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.4.1.bin --yes
@@ -164,7 +186,10 @@ before restoring. Downgrades were checked offline only.
   returned 109 Control, 12 Accent and 5 Branding indices. A foreground
   app set the board blue, then the strips green and the logo red using
   those selections. The Windows effect resumed on all zones after exit.
-  SignalRGB was tested in emulation for this update.
+- On the same v1.5.1 board, SignalRGB 2.5.86 detected **Crush 80** through
+  Windows Dynamic Lighting after a restart with the custom plugins folder
+  empty. Inspector listed 109 LEDs. The owner confirmed **Screen Ambience**
+  on all zones. The direct C8 v3 plugin was tested in emulation on v1.5.1.
 - On one v1.5.0 board, Windows reported all 109 lamps as **Control**.
   The owner confirmed Windows Rainbow, direct Windows API color tests
   and SignalRGB desktop capture across the keys, both sides and logo.
@@ -186,7 +211,7 @@ before restoring. Downgrades were checked offline only.
 - `src/lamparray.S` adds six Feature reports (IDs 7–12) on USB interface 3
   via EP0. The OTA collection on interface 2 is unchanged. The overlay
   compacts the OEM keycode table and reuses macro playback code and scratch
-  space. `src/fullboard_purposes.S` extends the separate SignalRGB
+  space. `src/fullboard_purposes.S` extends the direct USB plugin's HID
   collection (FF38:0080, report 13) with C8 v3. Six 64-byte OUT reports
   carry three color planes padded to 112 bytes each. Replies
   use EP3; VIA stays on interface 1 (EP6 OUT, EP4 IN).

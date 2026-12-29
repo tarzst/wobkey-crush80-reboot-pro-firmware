@@ -2,11 +2,11 @@
 
 [Русский](PER-KEY-RGB.ru.md)
 
-For Windows 11 Dynamic Lighting, see [v1.5.1](DYNAMIC-LIGHTING.md).
+For SignalRGB without a custom plugin on Windows 11, see [v1.5.1](DYNAMIC-LIGHTING.md).
 Stay on preview.1 if you need VIA macro playback. Use `signalrgb/Crush80.js`
-for preview.1. Use `c8usb` for v1.4.1 and `fullboard` for v1.5.1. On preview.1,
-**Keyboard / Windows** means onboard
-effects only. The original preview.1 plugin labels this option **Keyboard**.
+for preview.1. For direct USB control, use `c8usb` on v1.4.1 and `fullboard`
+on v1.5.1. On preview.1, **Keyboard / Windows** means onboard effects only.
+The original preview.1 plugin labels this option **Keyboard**.
 
 This preview requires **both the firmware and the [SignalRGB plugin](../signalrgb/Crush80.js)**.
 The owner tested presets, desktop capture and switching between software

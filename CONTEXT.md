@@ -795,3 +795,14 @@ SignalRGB plugin. The flasher allows v1.5.0 ↔ v1.5.1. Run
 `python3 src/lamp_purposes.py --verify` to reconstruct the image offline.
 All 67 release tests passed with GCC and QuickJS, including a byte-for-byte
 comparison of the rebuilt firmware and ELF with the packaged files.
+
+### 2026-12-30 — SignalRGB via Windows Dynamic Lighting on v1.5.1
+
+On the same wired board, SignalRGB 2.5.86 detected Crush 80 after restarting
+with an empty custom plugins folder. Windows Dynamic Lighting was enabled,
+SignalRGB had first background priority and Disable on Supported Devices
+was off. Inspector explicitly reported Windows Dynamic Lighting, 109 named
+LEDs and N/A for plugin, CRC, source and FPS. The owner confirmed Screen
+Ambience on the keys, both strips and logo. No physical timing comparison
+was made. Recommend this path on Windows 11; keep C8 v3 as an optional
+direct USB path for LED Check and Performance Mode.

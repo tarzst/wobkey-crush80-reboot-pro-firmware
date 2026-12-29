@@ -5,7 +5,9 @@
 **Текущий результат:** [v1.5.1](DYNAMIC-LIGHTING.ru.md) (OTA CRC `d9059e31`)
 даёт Windows 11 и SignalRGB управление всеми 109 светодиодами по USB.
 В Windows API боковые полосы дополнительно доступны как Accent, логотип — как Branding.
-Каналы VIA и SignalRGB разделены. Для SignalRGB используйте `signalrgb/fullboard/Crush80.js`.
+В Windows 11 SignalRGB работает через LampArray без пользовательского плагина.
+Для прямого управления по USB есть `signalrgb/fullboard/Crush80.js` (C8 v3).
+LampArray, C8 v3 и VIA используют отдельные HID-коллекции.
 Для LampArray использовано место проигрывателя макросов VIA. Если требуется
 воспроизведение, оставайтесь на [preview.1](PER-KEY-RGB.ru.md) или v1.3.4.
 

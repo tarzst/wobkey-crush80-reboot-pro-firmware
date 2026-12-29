@@ -2,10 +2,11 @@
 
 [English](PER-KEY-RGB.md)
 
-Для динамического освещения Windows 11 см. [v1.5.1](DYNAMIC-LIGHTING.ru.md).
+Для SignalRGB без пользовательского плагина в Windows 11 см. [v1.5.1](DYNAMIC-LIGHTING.ru.md).
 Если нужно воспроизведение макросов VIA, оставайтесь на preview.1.
-Для preview.1 используйте `signalrgb/Crush80.js`. Для v1.4.1 нужен плагин из
-`c8usb`, для v1.5.1 — из `fullboard`. На preview.1 пункт **Keyboard / Windows**
+Для preview.1 используйте `signalrgb/Crush80.js`. Для прямого управления по USB
+на v1.4.1 нужен плагин из `c8usb`, на v1.5.1 — из `fullboard`.
+На preview.1 пункт **Keyboard / Windows**
 включает только штатные эффекты. В исходном плагине этот пункт называется
 **Keyboard**.
 

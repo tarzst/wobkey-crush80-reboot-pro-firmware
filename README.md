@@ -9,11 +9,15 @@ official WOBLAB firmware dated 2026-06-18 (USB release **0108**).
 [Install, switch controllers and roll back](docs/DYNAMIC-LIGHTING.md)
 
 **Full Board RGB:** Control all 109 LED addresses over USB, including the
-12 side LEDs and five in the logo. Use **Windows 11 → Settings →
-Personalization → Dynamic Lighting** or use the SignalRGB plugin
-[signalrgb/fullboard/Crush80.js](signalrgb/fullboard/Crush80.js).
-Keep the v1.5.0 plugin if already installed. If Windows effects change only the keys,
-restart Windows with the keyboard connected.
+12 side LEDs and five in the logo. On Windows 11, we recommend
+[SignalRGB via Windows Dynamic Lighting](docs/DYNAMIC-LIGHTING.md#signalrgb-via-windows-dynamic-lighting).
+No `Crush80.js` is required. In SignalRGB, turn off **Disable on Supported
+Devices** under **Settings → Conflicts → Windows Dynamic Lighting**.
+Enable Dynamic Lighting for Crush 80 in Windows and give SignalRGB first
+priority under **Background light control**.
+
+The optional [direct USB plugin](docs/DYNAMIC-LIGHTING.md#direct-usb-plugin)
+adds **LED Check** and **Performance Mode**. Switch modes without reflashing.
 
 **New in v1.5.1:** Windows apps can select the side strips (**Accent**) and
 logo (**Branding**) separately. **Control** still covers the entire keyboard.
@@ -76,7 +80,7 @@ Ctrl+Up and GUI+Space, as well as `MT`, `LT`, `OSL` and `OSM` bindings.
 
 | Release | Scope |
 |---|---|
-| [NativeHeld v1.5.1](docs/DYNAMIC-LIGHTING.md) | Windows lighting groups for the side strips and logo. Same SignalRGB plugin as v1.5.0. No VIA macro playback. |
+| [NativeHeld v1.5.1](docs/DYNAMIC-LIGHTING.md) | Windows lighting groups for the side strips and logo. SignalRGB via Windows or the optional USB plugin. No VIA macro playback. |
 | [NativeHeld v1.5.0](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.5.0) | Full Board RGB. Required before installing v1.5.1. |
 | [NativeHeld v1.4.1](https://github.com/tarzst/wobkey-crush80-reboot-pro-firmware/releases/tag/v1.4.1) | Key field only. Required intermediate step for v1.5.1. |
 | [v1.4.0-preview.1](docs/PER-KEY-RGB.md) | SignalRGB and VIA macro playback. Required intermediate step for v1.4.0. |
@@ -144,7 +148,9 @@ if the application stops enumerating.
 
 ## Validation and known limitations
 
-On v1.5.1, a Windows app selected all 109 LEDs, then recolored the sides
+On v1.5.1, SignalRGB 2.5.86 ran **Screen Ambience** through Windows Dynamic
+Lighting across the keys, both strips and logo with no custom plugin installed.
+A Windows app selected all 109 LEDs, then recolored the sides
 and logo independently. The Windows effect resumed across the board on exit.
 On the same keyboard with v1.5.0, Windows Rainbow and SignalRGB desktop capture both
 covered the keys, sides and logo. On v1.4.1, VIA opened with SignalRGB running.
