@@ -858,3 +858,47 @@ Packaged the hardware-tested `89c29ded` image and its original ELF as
 v1.5.2. The public flasher permits v1.5.1 (`d9059e31`) ↔ v1.5.2 and
 excludes the intermediate 15 Hz build. Both release transitions were
 checked offline. The optional SignalRGB plugin is unchanged.
+
+### 2026-12-30 — Indicator priority candidate (offline)
+
+On v1.5.2 BATTST (0x7f0f) sets gp+808 bits 0/1, but the external renderer
+skips the battery pass. Both key edges also restart the OEM effect, losing
+a direct C8 stream. Win Lock can leave a white key on a static host frame
+even after unlocking. Reproduced in rc2emu with the published binary.
+
+`src/indicators.py` builds candidate `4b26232d` (SHA-256
+`fb2df1869fd6c2dbe87ca93b13b34f6d9305f94be2512f9729bd408f88fcb317`).
+Only the indicator paths and the CRC change from v1.5.2. The key handler
+preserves active streams. Ordinary LED submission saves 44 bytes of the
+committed frame on the stack, applies Scroll Lock, Win Lock, USB and the
+battery gauge in that order, encodes the GRB frame, then restores the saved
+pixels before DMA starts. The row takes precedence over the USB flash on 5.
+Caps Lock and temporary logo colors retain their own OEM path. The charging
+wave uses the existing OEM routine. No new persistent or global RAM fields.
+Maximum simulated stack depth of the submission call increased from 32 to
+80 bytes. Host scheduling, IRQ timing and physical LEDs remain unverified.
+
+79 tests passed with GCC and QuickJS. Additional checks on this image:
+24 applicable prior regression tests, four cold-start RAM patterns, 576
+autonomous transport/lock combinations and 808 battery cases compared to
+v1.5.2. Fifty shuffled LampArray frames with 250 VIA replies and 50 taps
+preserved the committed pixels; encoded output matched the reference through
+five holds including a transition to charging. C8 and LampArray can take
+over and relinquish control during a hold. Checked offline OTA packetization
+both ways. Local flasher only permits `89c29ded` ↔ `4b26232d` for this test.
+
+### 2026-12-30 — Indicator priority installed for testing
+
+With owner approval, backed up the v1.5.2 VIA state twice and flashed
+`4b26232d` once. The keyboard acknowledged OTA success. USB/IP disconnected
+on reboot; two fresh connections confirmed `4b26232d`. The reset map
+matched the factory baseline. Restored macros, 20 keymap chunks and RGB
+settings, saved and verified the complete state against the backup twice.
+LampArray still reported 109 lights and a 33,333 µs minimum interval.
+Returned the device to Windows. The owner confirmed the battery indication
+fix on this board with external lighting active. No separate results were
+reported for each controller or for the lock indicators.
+
+Packaged the exact tested image and ELF as v1.5.3, CRC `4b26232d`. The
+flasher permits v1.5.2 ↔ v1.5.3. Rollback was checked offline. The optional
+USB plugin is unchanged. All 80 local tests passed with GCC and QuickJS.

@@ -1,4 +1,4 @@
-# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.2
+# Full Board RGB · Windows Dynamic Lighting + SignalRGB · v1.5.3
 
 [Русский](DYNAMIC-LIGHTING.ru.md) · [Install](#install) · [Switch controllers](#switch-controllers) · [Rollback](#rollback)
 
@@ -7,6 +7,18 @@ The keyboard exposes **109 USB HID LampArray addresses**: 92 in the key
 field, six on each side and five in the logo.
 Windows needs no plugin or vendor utility. You can also use SignalRGB
 or the keyboard's built-in Fn effects.
+
+**New in v1.5.3:** Hold **Fn + Space** to check the battery while Windows
+or SignalRGB controls the lights. The keyboard temporarily uses **1–0**
+for the gauge. Release Space to return to the latest complete frame, even
+if the effect is a solid color. If you changed the shortcut in VIA, hold
+**BATTERY STATUS** (`BATTST`, `0x7f0f`).
+
+While charging, the keyboard shows its usual green wave. A full battery
+lights all ten digits green. In level mode, each lit digit represents a
+complete 10%: 1–3 red, 4–7 yellow, 8–10 green. Below 10% the row stays dark.
+The gauge takes priority over the USB connection flash on **5**. Unlocking
+Win also restores its previous color without waiting for a new host frame.
 
 **v1.5.2 fixes animation freezes.** If Rainbow or SignalRGB via Windows stops
 after a few frames while typing still works, upgrade from v1.5.1. The firmware
@@ -22,7 +34,7 @@ still applies one effect to the device.
 
 **SignalRGB on Windows 11:** We recommend [Windows Dynamic Lighting](#signalrgb-via-windows-dynamic-lighting).
 It works without `Crush80.js`. The [direct USB plugin](#direct-usb-plugin)
-is optional. You can switch between these modes on v1.5.2 without flashing.
+is optional. You can switch between these modes on v1.5.3 without flashing.
 Both modes use HID collections separate from VIA, so you can leave VIA open
 during normal use.
 
@@ -35,7 +47,7 @@ during normal use.
 
 ## Install
 
-Use the extracted `Crush80-NativeHeld-v1.5.2.zip` throughout, including
+Use the extracted `Crush80-NativeHeld-v1.5.3.zip` throughout, including
 rollback. It includes all intermediate images. Start at your current CRC.
 
 1. Export your VIA layout and macros and note the RGB settings. Close VIA
@@ -46,7 +58,7 @@ rollback. It includes all intermediate images. Start at your current CRC.
    if needed. From the archive root:
 
    ```sh
-   python3 src/lamp_fast.py --verify
+   python3 src/indicators.py --verify
    python3 tools/crush80.py info
    ```
 
@@ -54,7 +66,8 @@ rollback. It includes all intermediate images. Start at your current CRC.
 
    | CRC | Installed firmware | Next step |
    |---|---|---|
-   | `89c29ded` | v1.5.2 | Skip flashing. [Choose a controller](#switch-controllers). |
+   | `4b26232d` | v1.5.3 | Skip flashing. [Choose a controller](#switch-controllers). |
+   | `89c29ded` | v1.5.2 | Go to step 8. |
    | `d9059e31` | v1.5.1 | Go to step 7. |
    | `fd280b1b` | v1.5.0 | Go to step 6. |
    | `29740187` | v1.4.1 | Go to step 5. |
@@ -93,7 +106,13 @@ rollback. It includes all intermediate images. Start at your current CRC.
    python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.2.bin --yes
    ```
 
-8. Confirm `89c29ded` with `info`, then restore settings in VIA. For **any** step,
+8. Only after `info` confirms `89c29ded`, install v1.5.3:
+
+   ```sh
+   python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.3.bin --yes
+   ```
+
+9. Confirm `4b26232d` with `info`, then restore settings in VIA. For **any** step,
    if OTA succeeds but the device disconnects during reboot, reconnect and
    run `info` again. Do not repeat a flash on a verification timeout.
 
@@ -120,7 +139,8 @@ rollback. It includes all intermediate images. Start at your current CRC.
    **Windows Dynamic Lighting** banner and **109 named LEDs**. The plugin,
    CRC, source and frame rate can show **N/A**. The banner warns about
    features such as macros and battery indicators that this interface
-   does not expose. Lighting still works.
+   does not expose. The keyboard draws the **Fn + Space** gauge locally;
+   SignalRGB does not need access to the battery level.
 5. Try **Screen Ambience** and switch between bright and dark windows.
    Check that the keys, both strips and logo follow the screen.
 
@@ -159,7 +179,14 @@ not change the Windows setting. Close both apps before flashing firmware.
 ## Rollback
 
 Back up again, close both apps and disable Dynamic Lighting for the board.
-Confirm `89c29ded` with `info`. Use the **v1.5.2 flasher**:
+Confirm `4b26232d` with `info`. Use the **v1.5.3 flasher**:
+
+```sh
+python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.2.bin --yes
+```
+
+Verify `89c29ded`. If staying on v1.5.2, restore settings. External
+lighting will hide the gauge again. To continue from `89c29ded` to v1.5.1:
 
 ```sh
 python3 tools/crush80.py flash firmware/patched/Crush80-RGB-0108-NativeHeld-v1.5.1.bin --yes
@@ -201,6 +228,10 @@ before restoring. Downgrades were checked offline only.
 
 ## Verification and limits
 
+- The owner upgraded one wired keyboard from v1.5.2 to v1.5.3 and confirmed
+  the battery display with external lighting active. We checked the direct
+  C8 plugin protocol, LampArray, charging, lock indicators and partial frames
+  in the emulator. The hardware report did not distinguish between controllers.
 - On one wired keyboard running v1.5.2, Windows reported 109 lamps and a
   minimum interval of 33.333 ms. The owner reported that animations ran
   without freezing and looked smoother. Actual frame rate and Windows
@@ -242,14 +273,14 @@ before restoring. Downgrades were checked offline only.
   collection (FF38:0080, report 13) with C8 v3. Six 64-byte OUT reports
   carry three color planes padded to 112 bytes each. Replies
   use EP3; VIA stays on interface 1 (EP6 OUT, EP4 IN).
-  The [manifest](../firmware/nativeheld/manifest-lamp-fast.json)
+  The [manifest](../firmware/nativeheld/manifest-indicators.json)
   identifies the exact firmware, overlay, plugin and artwork.
-- `--verify` reconstructs v1.5.2 from the packaged ELFs. To build
-  v1.5.2 from its assembly source and run the tests, use
+- `--verify` reconstructs v1.5.3 from the packaged ELFs. To build
+  v1.5.3 from its assembly source and run the tests, use
   `riscv64-unknown-elf-gcc` (tested with GCC 14.2) and QuickJS or Node 22:
 
   ```sh
-  python3 src/lamp_fast.py
+  python3 src/indicators.py
   python3 -B -m unittest discover -s tests -v
   ```
 

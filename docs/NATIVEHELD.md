@@ -1,7 +1,7 @@
-# NativeHeld — 2026-12-30 (`v1.5.2`)
+# NativeHeld — 2026-12-30 (`v1.5.3`)
 
 For [Windows Dynamic Lighting and SignalRGB](DYNAMIC-LIGHTING.md), use
-v1.5.2 (`89c29ded`). On Windows 11, SignalRGB can use the standard
+v1.5.3 (`4b26232d`). On Windows 11, SignalRGB can use the standard
 LampArray interface without a custom plugin. The optional
 `signalrgb/fullboard/Crush80.js` plugin uses C8 v3 directly. All 109 LED
 addresses retain Control. The Feature 9 handler also sets Accent on the
@@ -10,7 +10,15 @@ use separate HID collections. The firmware builds on the v1.3.4
 runtime below through [preview.1](PER-KEY-RGB.md). The LampArray overlay
 replaces VIA macro playback; storage and editing remain available.
 
-v1.5.2 addresses stalled animations over LampArray. Feature 10 accepts up
+v1.5.3 keeps the host stream active on both edges of `BATTST` (`0x7f0f`).
+`src/indicators.S` saves 44 bytes of the committed RGB buffer on the stack,
+overlays Scroll Lock, Win Lock, USB status and the battery gauge for GRB
+encoding, then restores the pixels before DMA starts. The gauge overrides
+the USB flash on **5**. A partial host frame remains private until commit.
+Caps Lock and the logo still use the OEM path. Reconstruct the tested
+image offline with `python3 src/indicators.py --verify`.
+
+v1.5.2 addressed stalled animations over LampArray. Feature 10 accepts up
 to 22 lamps per 135-byte report. A dense 109-lamp frame fits in five
 transfers. The 8-byte control FIFO needs 95 setup/data/status events,
 down from 126 on v1.5.1. The firmware still advertises 33,333 µs.

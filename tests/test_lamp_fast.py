@@ -10,6 +10,7 @@ from test_fullboard import scale
 from test_lamparray import Stall, fill, report_sizes
 from rc2emu.coldstart import deliver_timer
 import c8usb
+import indicators
 import lamp_fast
 import lamp_purposes
 import lamparray
@@ -50,11 +51,11 @@ class FastTests(unittest.TestCase):
         self.assertEqual(self.image[:0x8bb4], self.old[:0x8bb4])
         self.assertEqual(self.image[0x1dca0:-4], self.old[0x1dca0:-4])
         rollback = tool.reject_unsafe_image(self.old)
-        self.assertEqual(tool.APPROVED_FLASH_IMAGES[digest]['from_crcs'], (0xd9059e31,))
+        self.assertEqual(tool.APPROVED_FLASH_IMAGES[digest]['from_crcs'], (0xd9059e31, 0x4b26232d))
         tool.validate_flash_transition(digest, 0xd9059e31)
         tool.validate_flash_transition(rollback, 0x89c29ded)
         for other in tool.APPROVED_FLASH_IMAGES:
-            if other != rollback:
+            if other not in (rollback, indicators.OUTPUT_SHA256):
                 with self.assertRaises(RuntimeError):
                     tool.validate_flash_transition(other, 0x89c29ded)
             with self.assertRaises(RuntimeError):
